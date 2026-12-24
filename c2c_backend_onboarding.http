@@ -1,6 +1,0 @@
-@c2c_backend_onboarding_HostAddress = http://localhost:5129
-
-GET {{c2c_backend_onboarding_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###
