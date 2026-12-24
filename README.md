@@ -163,3 +163,5 @@ docker compose down -v
 
 - [เอกสารเทคนิค](docs/TECHNICAL.md): สถาปัตยกรรม ความสามารถ ความปลอดภัย การขึ้น production API และการรันเทสต์
 - [README ของหน้าเว็บ](c2c_frontend_onboarding/README.md): สำหรับคนแก้หน้าเว็บ
+- [สเปกระบบ (PDF)](docs/C2C%20Onboarding%20สเปกระบบฉบับละเอียด.pdf): ที่มาและขอบเขตของระบบ
+- [คู่มือสร้าง Google Site](google-site/GUIDE.md): ข้อความและภาพหน้าจอสำหรับหน้าแนะนำระบบ
