@@ -13,11 +13,16 @@
 
 **ต้องมี:** Docker Desktop อย่างเดียว ไม่ต้องติดตั้ง .NET หรือ Node
 
-1. วางสองโฟลเดอร์ไว้ข้างกัน
+1. โคลน repo นี้ ได้ครบทั้ง API และหน้าเว็บ
+
+   ```powershell
+   git clone https://github.com/khuntoey89/c2c_backend_onboarding.git
+   ```
 
    ```
-   c2c_backend_onboarding/     API ฐานข้อมูล และไฟล์สำหรับรันทั้งระบบ (โฟลเดอร์นี้)
+   src/                        API
    c2c_frontend_onboarding/    หน้าเว็บ
+   docker-compose.yml          ไฟล์สำหรับรันทั้งระบบ
    ```
 
 2. เปิด PowerShell ในโฟลเดอร์ `c2c_backend_onboarding` แล้วรัน
@@ -128,7 +133,7 @@ WEB_BASE_URL=http://localhost:3002
 ## แก้ปัญหาที่เจอบ่อย
 
 **หน้าเข้าระบบขึ้นว่า "เชื่อมต่อระบบไม่ได้"**
-หน้าเว็บต่อ API ไม่ได้ ดูว่า API ทำงานอยู่ไหมด้วย `docker compose ps` ถ้ารันหน้าเว็บเองนอก Docker ให้ตรวจพอร์ตตาม [README ของหน้าเว็บ](../c2c_frontend_onboarding/README.md)
+หน้าเว็บต่อ API ไม่ได้ ดูว่า API ทำงานอยู่ไหมด้วย `docker compose ps` ถ้ารันหน้าเว็บเองนอก Docker ให้ตรวจพอร์ตตาม [README ของหน้าเว็บ](c2c_frontend_onboarding/README.md)
 
 **ไม่ได้รับอีเมลเข้าระบบ**
 ตรวจตามลำดับ: สะกดอีเมลถูกไหม → HR ส่ง "ยืนยันการจ้าง" ของคนนั้นหรือยัง → เคสถูกยกเลิกไปหรือเปล่า → ขอครบ 5 ครั้งในชั่วโมงนี้หรือยัง
@@ -157,4 +162,4 @@ docker compose down -v
 ## อ่านต่อ
 
 - [เอกสารเทคนิค](docs/TECHNICAL.md): สถาปัตยกรรม ความสามารถ ความปลอดภัย การขึ้น production API และการรันเทสต์
-- [README ของหน้าเว็บ](../c2c_frontend_onboarding/README.md): สำหรับคนแก้หน้าเว็บ
+- [README ของหน้าเว็บ](c2c_frontend_onboarding/README.md): สำหรับคนแก้หน้าเว็บ
