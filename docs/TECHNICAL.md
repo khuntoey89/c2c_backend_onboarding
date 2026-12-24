@@ -24,7 +24,7 @@ Browser ──▶ Next.js (same-origin /api proxy, httpOnly cookie) ──▶ On
 
 | โฟลเดอร์ | เทคโนโลยี |
 |---|---|
-| `c2c_backend_onboarding` | .NET 10 Web API, PostgreSQL, background jobs, docker-compose ของทั้งระบบ |
+| `src/`, `tests/` | .NET 10 Web API, PostgreSQL, background jobs, docker-compose ของทั้งระบบ |
 | `c2c_frontend_onboarding` | Next.js 16 + MUI 7: หน้าพนักงาน และพอร์ทัลพนักงานใหม่ (mobile-first) |
 
 Backend แบ่งชั้นแบบ Clean Architecture

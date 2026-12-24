@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SUPALAI Onboarding · ตัวอย่างหน้า Google Sites</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --gold:#C3893F; --gold-dark:#9A6A2C; --gold-soft:#F6EBDC; --mist:#FBF5EC; --ink:#2A2420; --body:#4A413A; --muted:#8A7E73; --line:#EBE0CF; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+  body { margin:0; font-family:"Prompt",system-ui,sans-serif; font-weight:300; color:var(--body); background:#FAF8F5; line-height:1.75; }
+  h1,h2,h3 { color:var(--ink); font-weight:500; line-height:1.35; margin:0 0 .5em; }
+  h2 { font-size: clamp(24px, 3vw, 32px); }
+  h3 { font-size: 19px; }
+  p { margin: 0 0 1em; }
+  a { color: var(--gold-dark); }
+  .wordmark { font-family:"Cinzel",serif; font-weight:600; letter-spacing:.04em; color:var(--gold-dark); }
+  .wordmark b { font-size:1.18em; font-weight:600; }
+
+  nav { position:sticky; top:0; z-index:5; background:rgba(247,238,226,.94); backdrop-filter:blur(8px); border-bottom:1px solid rgba(185,138,69,.18); }
+  nav .in { max-width:1180px; margin:auto; padding:0 24px; height:64px; display:flex; align-items:center; justify-content:space-between; gap:16px; }
+  nav .links { display:flex; gap:22px; overflow-x:auto; font-size:14.5px; white-space:nowrap; }
+  nav .links a { color:var(--muted); text-decoration:none; }
+  nav .links a:hover { color:var(--gold-dark); }
+
+  header.hero { position:relative; color:#fff; overflow:hidden; background:linear-gradient(180deg,#1C2546 0%,#3A3F6B 45%,#7C6A86 75%,#C69A73 100%); }
+  header.hero .in { position:relative; max-width:1180px; margin:auto; padding:110px 24px 120px; }
+  header.hero h1 { color:#fff; font-size:clamp(32px,5vw,54px); font-weight:500; }
+  header.hero p { font-size:18px; max-width:640px; opacity:.92; }
+  header.hero .tag { display:inline-block; padding:6px 14px; border:1px solid rgba(255,255,255,.45); border-radius:99px; font-size:13px; letter-spacing:.08em; margin-bottom:22px; }
+  header.hero .city { position:absolute; left:0; right:0; bottom:0; height:46%; opacity:.9; }
+
+  section { padding:80px 24px; }
+  section.alt { background:#fff; }
+  .wrap { max-width:1180px; margin:auto; }
+  .lead { max-width:760px; font-size:16.5px; }
+  .eyebrow { color:var(--gold); font-size:13px; letter-spacing:.18em; font-weight:500; margin-bottom:8px; }
+
+  .journey { display:grid; grid-template-columns:repeat(5,1fr); gap:16px; margin-top:32px; }
+  .stop { background:#fff; border:1px solid var(--line); border-radius:16px; padding:20px; }
+  .stop .d { display:inline-grid; place-items:center; min-width:64px; height:30px; padding:0 10px; border-radius:99px; background:var(--gold); color:#fff; font-weight:500; font-size:14px; }
+  .stop h3 { margin-top:12px; }
+  .stop .pain { font-size:14px; color:var(--muted); }
+  .stop .fix { font-size:14px; color:var(--ink); border-top:1px dashed var(--line); padding-top:10px; margin-top:10px; }
+
+  .row { display:grid; grid-template-columns:1.25fr 1fr; gap:48px; align-items:center; margin-top:56px; }
+  .row.flip { grid-template-columns:1fr 1.25fr; }
+  .row.flip .shot { order:2; }
+  .shot img { width:100%; display:block; border-radius:14px; border:1px solid var(--line); box-shadow:0 18px 40px rgba(42,36,32,.10); background:#fff; }
+  ul.ticks { list-style:none; padding:0; margin:0; }
+  ul.ticks li { padding-left:28px; position:relative; margin-bottom:8px; }
+  ul.ticks li:before { content:"✓"; position:absolute; left:0; top:0; color:var(--gold); font-weight:600; }
+
+  .phones { display:grid; grid-template-columns:repeat(6,1fr); gap:20px; margin-top:40px; }
+  .phone { text-align:center; }
+  .phone .frame { background:#1d1b1a; border-radius:34px; padding:9px; box-shadow:0 18px 36px rgba(42,36,32,.18); }
+  .phone img { width:100%; display:block; border-radius:26px; aspect-ratio:390/844; object-fit:cover; object-position:top; }
+  .phone b { display:block; color:var(--ink); font-weight:500; margin-top:14px; font-size:15px; }
+  .phone span { font-size:13px; color:var(--muted); }
+
+  .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin-top:32px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:16px; padding:24px; }
+  .card .icon { width:44px; height:44px; border-radius:12px; background:var(--gold-soft); color:var(--gold-dark); display:grid; place-items:center; font-size:22px; margin-bottom:12px; }
+  .card p { font-size:14.5px; margin:0; }
+
+  .arch { display:flex; align-items:center; justify-content:center; gap:14px; flex-wrap:wrap; margin:32px 0; }
+  .arch .box { background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px 20px; text-align:center; min-width:170px; }
+  .arch .box b { display:block; color:var(--ink); font-weight:500; }
+  .arch .box span { font-size:13px; color:var(--muted); }
+  .arch .arrow { color:var(--gold); font-size:22px; }
+
+  .embed { aspect-ratio:16/9; border:2px dashed #E3C99F; border-radius:16px; display:grid; place-items:center; color:var(--muted); background:var(--mist); text-align:center; padding:20px; }
+  footer { background:#2A2420; color:#CFC5BA; padding:40px 24px; font-size:14px; }
+  footer .wrap { display:flex; justify-content:space-between; gap:20px; flex-wrap:wrap; }
+
+  @media (max-width: 900px) {
+    .journey, .grid3 { grid-template-columns:1fr 1fr; }
+    .phones { grid-template-columns:repeat(3,1fr); }
+    .row, .row.flip { grid-template-columns:1fr; gap:24px; }
+    .row.flip .shot { order:0; }
+    nav .links { display:none; }
+  }
+  @media (max-width: 560px) { .journey, .grid3 { grid-template-columns:1fr; } .phones { grid-template-columns:1fr 1fr; } section { padding:56px 18px; } }
+</style>
+</head>
+<body>
+
+<nav><div class="in">
+  <span class="wordmark" style="font-size:22px"><b>S</b>UPALAI</span>
+  <div class="links">
+    <a href="#problem">ปัญหา</a><a href="#newhire">พนักงานใหม่</a><a href="#hr">HR</a><a href="#teams">ทีมงาน</a>
+    <a href="#behind">เบื้องหลัง</a><a href="#ideas">3 ไอเดีย</a><a href="#tech">เทคโนโลยี</a><a href="#demo">วิดีโอเดโม</a>
+  </div>
+</div></nav>
+
+<header class="hero">
+  <svg class="city" viewBox="0 0 1600 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <g fill="#1A1C30">
+      <rect x="0" y="210" width="90" height="190"/><rect x="100" y="150" width="70" height="250"/><rect x="180" y="240" width="110" height="160"/>
+      <rect x="300" y="120" width="80" height="280"/><rect x="390" y="200" width="120" height="200"/><rect x="520" y="170" width="70" height="230"/>
+      <rect x="600" y="230" width="140" height="170"/><rect x="750" y="140" width="90" height="260"/><rect x="850" y="210" width="110" height="190"/>
+      <rect x="970" y="180" width="80" height="220"/><rect x="1060" y="240" width="120" height="160"/><rect x="1430" y="190" width="170" height="210"/>
+    </g>
+    <path d="M1200 400 V120 Q1310 40 1420 120 V400 Z" fill="#3B2F38"/>
+    <path d="M1212 118 Q1310 50 1408 118" stroke="#E9B86E" stroke-width="3" fill="none"/>
+    <g fill="#F4C982" opacity=".7">
+      <rect x="1225" y="140" width="12" height="14"/><rect x="1255" y="140" width="12" height="14"/><rect x="1315" y="168" width="12" height="14"/>
+      <rect x="1375" y="140" width="12" height="14"/><rect x="1285" y="196" width="12" height="14"/><rect x="1345" y="224" width="12" height="14"/>
+      <rect x="120" y="180" width="6" height="8"/><rect x="320" y="150" width="6" height="8"/><rect x="770" y="170" width="6" height="8"/><rect x="540" y="200" width="6" height="8"/>
+    </g>
+  </svg>
+  <div class="in">
+    <span class="tag">C2C TECHX · HR TECH รุ่นที่ 2</span>
+    <h1>SUPALAI Onboarding<br>ทุกฝ่ายพร้อม ก่อนน้องใหม่มาถึง</h1>
+    <p>ระบบเตรียมความพร้อมพนักงานใหม่ของบริษัท ศุภาลัย จำกัด (มหาชน) ตั้งแต่ได้รับการยืนยันจ้างจาก Manpower จนถึงผ่านทดลองงาน 119 วัน ใน “จอเดียว” สำหรับ HR, หัวหน้า, บัดดี้, IT, ธุรการ, การเงิน, จป. และน้องใหม่</p>
+  </div>
+</header>
+
+<section id="problem">
+  <div class="wrap">
+    <div class="eyebrow">ปัญหา</div>
+    <h2>เส้นทาง 119 วันของ “ปาล์ม”</h2>
+    <p class="lead">ปาล์มได้รับการยืนยันเป็น Frontend Developer ระหว่างรอเริ่มงาน ข้อมูลกระจายอยู่ในอีเมลและไลน์หลายกลุ่ม แต่ละฝ่ายไม่รู้ว่าอีกฝ่ายทำอะไรไปแล้ว เราจึงจับทุกจุดของเส้นทางมาไว้ในระบบเดียว</p>
+    <div class="journey">
+      <div class="stop"><span class="d">D-14</span><h3>ส่งเอกสาร</h3><div class="pain">ไม่รู้ว่าต้องส่งอะไร ส่งให้ใคร</div><div class="fix">ฟอร์ม 4 ขั้น บันทึกร่างได้ อัปโหลดเอกสารในที่เดียว</div></div>
+      <div class="stop"><span class="d">D-7</span><h3>เตรียมตัว</h3><div class="pain">ความเงียบ ไม่มีใครติดต่อมา</div><div class="fix">บอร์ดดิ้งพาสนับถอยหลัง เห็นว่าทีมไหนเตรียมอะไรให้แล้ว</div></div>
+      <div class="stop"><span class="d">วันแรก</span><h3>เริ่มงาน</h3><div class="pain">โน้ตบุ๊ก บัญชี บัตร ยังไม่พร้อม</div><div class="fix">Day-1 Ready ติดตามงานสำคัญ แจ้งเตือนก่อน 2 วัน</div></div>
+      <div class="stop"><span class="d">เดือนแรก</span><h3>เรียนรู้</h3><div class="pain">ข้อมูลเยอะ สวัสดิการไม่รู้เริ่มเมื่อไร</div><div class="fix">บทเรียนสั้น และไทม์ไลน์สวัสดิการ</div></div>
+      <div class="stop"><span class="d">วันที่ 119</span><h3>ผ่านโปร</h3><div class="pain">ประเมินไม่เป็นระบบ</div><div class="fix">ประเมิน 4 ด้าน ผ่านแล้วแจ้ง Manpower อัตโนมัติ</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="newhire" class="alt">
+  <div class="wrap">
+    <div class="eyebrow">ฝั่งพนักงานใหม่ · มือถือ</div>
+    <h2>พอร์ทัลน้องใหม่: เปิดจากอีเมล ไม่ต้องจำรหัสผ่าน</h2>
+    <p class="lead">น้องใหม่ได้รับลิงก์เข้าสู่ระบบทางอีเมล (ใช้ได้ครั้งเดียว 15 นาที) เห็นวันเวลาและสถานที่วันแรก งานที่ต้องทำ สิ่งที่ทีมกำลังเตรียมให้ หัวหน้า บัดดี้ และสวัสดิการ</p>
+    <div class="phones">
+      <div class="phone"><div class="frame"><img src="screenshots/10-portal-login-mobile.png" alt="หน้าเข้าสู่ระบบพนักงานใหม่"></div><b>เข้าสู่ระบบ</b><span>ขอลิงก์ทางอีเมล</span></div>
+      <div class="phone"><div class="frame"><img src="screenshots/11-portal-home-mobile.png" alt="หน้าแรกพอร์ทัล"></div><b>หน้าแรก</b><span>เส้นทาง 5 จุด + บอร์ดดิ้งพาส</span></div>
+      <div class="phone"><div class="frame"><img src="screenshots/13-profile-mobile.png" alt="ฟอร์มข้อมูลส่วนตัว"></div><b>ข้อมูลของฉัน</b><span>4 ขั้น + แจ้ง PDPA</span></div>
+      <div class="phone"><div class="frame"><img src="screenshots/14-checklist-mobile.png" alt="เช็กลิสต์"></div><b>เช็กลิสต์</b><span>งานของฉัน + ที่ทีมเตรียมให้</span></div>
+      <div class="phone"><div class="frame"><img src="screenshots/15-survey-mobile.png" alt="แบบสอบถามความรู้สึก"></div><b>ความรู้สึก</b><span>ตอบไม่ถึง 1 นาที</span></div>
+      <div class="phone"><div class="frame"><img src="screenshots/16-learn-mobile.png" alt="บทเรียนปฐมนิเทศ"></div><b>เรียนรู้</b><span>ปฐมนิเทศเป็นบทสั้น</span></div>
+    </div>
+    <div class="row flip">
+      <div class="shot"><img src="screenshots/09-portal-home-desktop.png" alt="พอร์ทัลบนคอมพิวเตอร์"></div>
+      <div>
+        <h3>เปิดบนคอมก็ได้</h3>
+        <ul class="ticks">
+          <li>แถบขั้นตอน ส่งเอกสาร → เตรียมตัว → วันแรก → เดือนแรก → ผ่านทดลองงาน</li>
+          <li>เปอร์เซ็นต์การกรอกข้อมูลและความพร้อมก่อนเริ่มงาน</li>
+          <li>เอกสารที่ส่งแล้ว เปิดดูผ่านลิงก์ที่หมดอายุใน 5 นาที</li>
+          <li>ติดต่อหัวหน้าและบัดดี้ได้ในคลิกเดียว</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="hr">
+  <div class="wrap">
+    <div class="eyebrow">ฝั่ง HR</div>
+    <h2>HR เห็นทุกคน ทุกฝ่าย ในจอเดียว</h2>
+    <div class="row">
+      <div class="shot"><img src="screenshots/02-dashboard.png" alt="Dashboard HR"></div>
+      <div>
+        <h3>Dashboard ภาพรวม</h3>
+        <ul class="ticks">
+          <li>จำนวนกำลัง Onboard, งานเลยกำหนด, Day-1 ยังไม่พร้อม</li>
+          <li>ใกล้เริ่มงาน พร้อมนับถอยหลังวันเริ่มงานของแต่ละคน</li>
+          <li>งานเลยกำหนดแยกตามทีม รู้ทันทีว่าติดที่ใคร</li>
+          <li>เส้นอารมณ์น้องใหม่ คะแนนต่ำแจ้งเตือน HR และหัวหน้า</li>
+        </ul>
+      </div>
+    </div>
+    <div class="row flip">
+      <div class="shot"><img src="screenshots/03-cases.png" alt="รายการเคส"></div>
+      <div><h3>รายการเคส</h3><p>ค้นหาและกรองตามสถานะ ฝ่าย ประเภทการจ้าง และสถานที่ทำงาน พร้อมเปอร์เซ็นต์ความคืบหน้าของแต่ละคน</p></div>
+    </div>
+    <div class="row">
+      <div class="shot"><img src="screenshots/04-case-detail.png" alt="รายละเอียดเคส"></div>
+      <div><h3>รายละเอียดเคส</h3><p>นับถอยหลังวันเริ่มงาน งานแยกตามช่วงเวลา ผู้รับผิดชอบ สถานะ Day-1 Ready ด่านความปลอดภัยไซต์ และประวัติการเปลี่ยนแปลงทุกครั้ง (audit log)</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="teams" class="alt">
+  <div class="wrap">
+    <div class="eyebrow">ฝั่งทีมงาน</div>
+    <h2>แต่ละทีมเห็นเฉพาะงานของตัวเอง</h2>
+    <div class="row">
+      <div class="shot"><img src="screenshots/05-my-tasks-it.png" alt="งานของฉัน ทีม IT"></div>
+      <div><h3>งานของฉัน</h3><p>แบ่งเป็น เลยกำหนด / วันนี้ / 7 วัน / อื่นๆ ติ๊กเสร็จได้ทันที งานที่ต้องรองานอื่นจะถูกล็อกไว้จนกว่าจะพร้อม ตรวจสิทธิ์ทุกครั้งที่ฝั่ง backend</p></div>
+    </div>
+    <div class="row flip">
+      <div class="shot"><img src="screenshots/06-templates.png" alt="แม่แบบงาน"></div>
+      <div><h3>แม่แบบงาน</h3><p>HR กำหนดเช็กลิสต์ตามประเภทการจ้าง ฝ่าย และสถานที่ทำงาน ลากสลับลำดับได้ ตั้งวันครบกำหนดเทียบกับวันเริ่มงาน ระบบเลื่อนวันหยุดให้อัตโนมัติ</p></div>
+    </div>
+    <div class="row">
+      <div class="shot"><img src="screenshots/07-team.png" alt="สมาชิกทีม"></div>
+      <div><h3>สมาชิกทีม</h3><p>กำหนดว่าใครอยู่ทีม IT, ธุรการ, การเงิน, จป., ฝึกอบรม ระบบจะกระจายงานให้อัตโนมัติ</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="behind">
+  <div class="wrap">
+    <div class="eyebrow">เบื้องหลัง</div>
+    <h2>เชื่อมกับ Manpower ผ่าน API และแจ้งเตือนทางอีเมล</h2>
+    <div class="row">
+      <div class="shot"><img src="screenshots/08-simulator.png" alt="จำลอง Manpower"></div>
+      <div>
+        <h3>จำลอง Manpower</h3>
+        <ul class="ticks">
+          <li>รับ event hire.confirmed / start_date_changed / cancelled / updated</li>
+          <li>event ซ้ำไม่สร้างงานซ้ำ, event เก่ากว่าถูกข้าม</li>
+          <li>เลื่อนวันเริ่มงาน งานที่ยังไม่เสร็จเลื่อนตาม งานที่เสร็จแล้วไม่เปลี่ยน</li>
+          <li>ทดลองย้อน/เลื่อนเวลาเพื่อดูการแจ้งเตือน</li>
+        </ul>
+      </div>
+    </div>
+    <div class="row flip">
+      <div class="shot"><img src="screenshots/17-mailpit-inbox.png" alt="อีเมลอัตโนมัติ"></div>
+      <div><h3>อีเมลอัตโนมัติ</h3><p>ต้อนรับพร้อมลิงก์เข้าสู่ระบบ แจ้งหัวหน้า แจ้งงานใหม่ให้แต่ละทีม สรุปงานประจำวัน และแจ้งเมื่อวันเริ่มงานเปลี่ยน (ในเดโมใช้ Mailpit แทนเซิร์ฟเวอร์อีเมลจริง)</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="ideas" class="alt">
+  <div class="wrap">
+    <div class="eyebrow">3 ไอเดียเด่น</div>
+    <h2>มากกว่าเช็กลิสต์</h2>
+    <div class="grid3">
+      <div class="card"><div class="icon">✈</div><h3>Day-1 Ready</h3><p>ติดธงงานที่ต้องพร้อมในวันแรก (โน้ตบุ๊ก บัญชี บัตร) ถ้าเหลือ 2 วันยังไม่ครบ ระบบแจ้ง HR และทีมที่เกี่ยวข้อง</p></div>
+      <div class="card"><div class="icon">⛑</div><h3>ด่านความปลอดภัยไซต์</h3><p>พนักงานประจำไซต์ก่อสร้างต้องผ่านอบรม จป. และรับ PPE ก่อน ระบบจึงแสดงว่า “ลงไซต์ได้แล้ว”</p></div>
+      <div class="card"><div class="icon">⛓</div><h3>งานที่รองานก่อนหน้า</h3><p>เช่น ทำบัตรพนักงานต้องรอน้องส่งรูปถ่ายก่อน เมื่อส่งแล้วงานจะปลดล็อกและแจ้งผู้รับผิดชอบทันที</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="tech">
+  <div class="wrap">
+    <div class="eyebrow">เทคโนโลยีและความปลอดภัย</div>
+    <h2>สถาปัตยกรรม</h2>
+    <div class="arch">
+      <div class="box"><b>Manpower</b><span>ส่ง event ผ่าน API Key</span></div><div class="arrow">→</div>
+      <div class="box"><b>.NET 10 API</b><span>Clean Architecture · EF Core</span></div><div class="arrow">⇄</div>
+      <div class="box"><b>PostgreSQL 16</b><span>11 ตาราง + audit log</span></div><div class="arrow">⇄</div>
+      <div class="box"><b>Next.js 16 + MUI 7</b><span>เว็บ HR/ทีม + พอร์ทัลมือถือ</span></div>
+    </div>
+    <div class="grid3">
+      <div class="card"><div class="icon">🔒</div><h3>PDPA</h3><p>ไม่เก็บเลขบัตรประชาชน ขอความยินยอมก่อนกรอก ไฟล์เก็บแบบ private เปิดได้ผ่านลิงก์ 5 นาที ตรวจชนิดไฟล์จากเนื้อหา</p></div>
+      <div class="card"><div class="icon">🔑</div><h3>เข้าสู่ระบบ</h3><p>พนักงานใช้ SSO ของบริษัท น้องใหม่ใช้ magic link ใช้ได้ครั้งเดียว 15 นาที เก็บเฉพาะ hash จำกัด 5 ครั้งต่อชั่วโมง</p></div>
+      <div class="card"><div class="icon">🛡</div><h3>สิทธิ์และการทดสอบ</h3><p>ตรวจสิทธิ์ทุก endpoint ที่ backend ไม่มี secret ในโค้ด unit test 22 ชุด และ integration test 9 ชุดผ่านทั้งหมด</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="demo" class="alt">
+  <div class="wrap">
+    <div class="eyebrow">วิดีโอและสไลด์</div>
+    <h2>ดูเดโม</h2>
+    <div class="grid3" style="grid-template-columns:1fr 1fr">
+      <div class="embed">ฝังวิดีโอเดโมจาก YouTube / Google Drive ที่นี่<br>(Insert → YouTube หรือ Drive)</div>
+      <div class="embed">ฝัง Google Slides ที่นี่<br>(Insert → Slides)</div>
+    </div>
+    <p style="margin-top:24px">โค้ดทั้งหมด: <a href="#">ใส่ลิงก์ GitHub</a> · รันได้ด้วย <code>docker compose up</code> คำสั่งเดียว</p>
+  </div>
+</section>
+
+<footer><div class="wrap">
+  <span><span class="wordmark" style="color:#E3C99F"><b>S</b>UPALAI</span> Onboarding · C2C TechX HR Tech รุ่นที่ 2 (Supalai × SUT CPE)</span>
+  <span>ข้อมูลทั้งหมดในภาพเป็นข้อมูลสมมติ ไม่ใช่ข้อมูลพนักงานจริง</span>
+</div></footer>
+
+</body>
+</html>

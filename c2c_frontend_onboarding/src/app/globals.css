@@ -1,0 +1,8 @@
+html, body { margin: 0; padding: 0; background: #FBF8F3; }
+* { box-sizing: border-box; }
+a { color: inherit; text-decoration: none; }
+.gold-rule { height: 3px; background: linear-gradient(90deg, #9A6A2C, #C3893F 40%, #E8C48E 70%, transparent); border: 0; }
+.md h3 { font-size: 1rem; margin: 1rem 0 .25rem; color: #6E4B1F; }
+.md ul { margin: .25rem 0; padding-left: 1.25rem; }
+.md p { margin: .25rem 0; }
+@media print { nav, header, .no-print { display: none !important; } }

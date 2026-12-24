@@ -71,7 +71,7 @@ services:
 
   web:
     build:
-      context: ../c2c_frontend_onboarding
+      context: ./c2c_frontend_onboarding
     depends_on: [api]
     environment:
       API_INTERNAL_URL: http://api:8080
