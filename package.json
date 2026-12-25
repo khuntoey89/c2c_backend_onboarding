@@ -1,0 +1,16 @@
+{
+  "name": "supalai-onboarding",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "setup": "npm --prefix c2c_frontend_onboarding install && node c2c_backend_onboarding/scripts/setup-env.mjs",
+    "backend": "docker compose -f c2c_backend_onboarding/docker-compose.yml up -d --build --wait",
+    "frontend": "npm --prefix c2c_frontend_onboarding run dev",
+    "system": "npm run setup && npm run backend && npm run frontend",
+    "build": "npm --prefix c2c_frontend_onboarding run build",
+    "lint": "npm --prefix c2c_frontend_onboarding run lint",
+    "typecheck": "npm --prefix c2c_frontend_onboarding run typecheck",
+    "test": "npm --prefix c2c_frontend_onboarding run test",
+    "test:api": "docker compose -f c2c_backend_onboarding/docker-compose.yml --profile test run --rm --build api-test"
+  }
+}
