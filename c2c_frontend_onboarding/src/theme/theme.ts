@@ -2,9 +2,9 @@
 import { createTheme } from '@mui/material/styles';
 
 export const color = {
-  gold: '#C5A059', goldDark: '#8A6A2B', goldSoft: '#F8F1E3', header: '#F7EFE2', page: '#FCFAF8',
+  gold: '#C5A059', goldDark: '#8A6A2B', goldSoft: '#F8F1E3', goldActive: '#E6D0A0', header: '#F7EFE2', page: '#FCFAF8',
   ink: '#1F2030', muted: '#686673', line: '#ECE6DC',
-  green: '#2B7148', greenSoft: '#E5F3E9', red: '#AE3528', redSoft: '#FBEAE7', graySoft: '#F2F0ED',
+  green: '#2B7148', greenSoft: '#E5F3E9', red: '#AE3528', redSoft: '#FBEAE7', redTint: '#FEF7F5', graySoft: '#F2F0ED',
 };
 
 export const theme = createTheme({
@@ -30,6 +30,8 @@ export const theme = createTheme({
       defaultProps: { disableElevation: true },
       styleOverrides: { root: { minHeight: 40, paddingInline: 18 }, outlined: { color: color.ink, borderColor: '#CFC6B6' }, textPrimary: { color: color.goldDark } },
     },
+    MuiTabs: { styleOverrides: { indicator: { height: 3, backgroundColor: color.goldDark } } },
+    MuiTab: { styleOverrides: { root: { '&.Mui-selected': { fontWeight: 600 } } } },
     MuiPaper: { defaultProps: { elevation: 0 } },
     MuiCard: { styleOverrides: { root: { border: `1px solid ${color.line}`, borderRadius: 12 } } },
     MuiDialog: { styleOverrides: { paper: { borderRadius: 12 } } },

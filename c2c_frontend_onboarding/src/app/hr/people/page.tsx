@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { CasePill, DataTable, PageTitle, ProgressBar, Section } from '@/components/ui';
 import { useReceive } from '@/components/hr/useReceive';
 import { CASE_STATUS, CASE_STATUSES } from '@/domain/labels';
+import { noticesFor } from '@/domain/notifications';
 import { currentPhase, PHASES, phaseTitle } from '@/domain/phases';
 import { caseProgress } from '@/domain/progress';
 import { formatShort, relativeLabel } from '@/domain/schedule';
@@ -44,7 +45,7 @@ export default function PeoplePage() {
       </Box>
       <Section title="รายชื่อ" icon={PeopleAltOutlined} count={`${rows.length} คน`}>
         <DataTable rows={rows} rowKey={(c) => c.id} empty="ไม่พบคนที่ตรงกับเงื่อนไข" columns={[
-          { label: 'ชื่อ', minWidth: 180, render: (c) => <><MuiLink component={Link} href={`/hr/people/${c.id}`} sx={{ color: color.goldDark, fontWeight: 500 }}>{c.name}</MuiLink><Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>{c.position}</Typography></> },
+          { label: 'ชื่อ', minWidth: 180, render: (c) => <><MuiLink component={Link} href={`/hr/people/${c.id}`} sx={{ color: color.goldDark, fontWeight: 500 }}>{c.name}</MuiLink><Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>{c.position}</Typography>{noticesFor({ kind: 'hr' }, [c], today).map((n) => <Typography key={n.id} variant="caption" color="error" sx={{ display: 'block' }}>{n.what}</Typography>)}</> },
           { label: 'หน่วยงาน', minWidth: 150, render: (c) => c.orgUnit },
           { label: 'วันเริ่มงาน', render: (c) => <Box sx={{ whiteSpace: 'nowrap' }}>{formatShort(c.startDate)}{!c.checkedInOn && !c.cancelledOn && <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>{relativeLabel(c.startDate, today)}</Typography>}</Box> },
           { label: 'ช่วง', render: (c) => (isActive(c) ? phaseTitle(currentPhase(c, today)) : 'ปิดแล้ว') },

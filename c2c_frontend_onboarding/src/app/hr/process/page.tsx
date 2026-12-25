@@ -2,6 +2,7 @@
 import { Box, Button, Card, Typography } from '@mui/material';
 import Link from 'next/link';
 import { PageTitle, Pill, ProgressBar } from '@/components/ui';
+import { noticesFor } from '@/domain/notifications';
 import { caseProgress } from '@/domain/progress';
 import { formatShort, relativeLabel } from '@/domain/schedule';
 import { approvedDocs, caseStatus, policiesToAccept } from '@/domain/status';
@@ -36,12 +37,14 @@ function remaining(c: OnboardingCase): string {
 
 function PersonCard({ c }: { c: OnboardingCase }) {
   const today = useToday();
+  const notices = noticesFor({ kind: 'hr' }, [c], today);
   return (
-    <Card component={Link} href={`/hr/people/${c.id}`} sx={{ display: 'block', p: 1.75, color: 'inherit', textDecoration: 'none', '&:hover': { borderColor: color.gold }, '&:focus-visible': { outline: `2px solid ${color.goldDark}`, outlineOffset: 2 } }}>
+    <Card component={Link} href={`/hr/people/${c.id}`} sx={{ display: 'block', p: 1.75, color: 'inherit', textDecoration: 'none', borderColor: notices.length ? color.red : undefined, '&:hover': { borderColor: notices.length ? color.red : color.gold }, '&:focus-visible': { outline: `2px solid ${color.goldDark}`, outlineOffset: 2 } }}>
       <Typography variant="h3" component="p">{c.name}</Typography>
       <Typography variant="body2" color="text.secondary">{c.position}</Typography>
       <Typography variant="body2" sx={{ mt: 1 }}>เริ่ม {formatShort(c.startDate)} · {relativeLabel(c.startDate, today)}</Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mb: c.reviewedOn ? 1 : 0 }}>{remaining(c)}</Typography>
+      {notices.map((n) => <Typography key={n.id} variant="body2" color="error" sx={{ mb: 0.5 }}>{n.what}</Typography>)}
       {c.reviewedOn && <ProgressBar value={caseProgress(c)} label={`ความคืบหน้าของ ${c.name}`} />}
     </Card>
   );

@@ -20,14 +20,15 @@ import { EmployeeDialog } from '@/components/hr/EmployeeDialog';
 import { FollowUpTab } from '@/components/hr/FollowUpTab';
 import { ReviewPanel } from '@/components/hr/ReviewPanel';
 import { TasksTab } from '@/components/hr/TasksTab';
-import { CasePill, Facts, PageTitle, Pill, ProgressBar, ReasonDialog, Row, Section, Stats } from '@/components/ui';
+import { AlertCount, CasePill, Facts, PageTitle, Pill, ProgressBar, ReasonDialog, Row, Section, Stats } from '@/components/ui';
 import { unresolvedIssues } from '@/domain/followups';
 import { goalsWith } from '@/domain/goals';
+import { tabAlerts } from '@/domain/notifications';
 import { currentPhase, phaseTitle } from '@/domain/phases';
 import { caseProgress, taskProgress } from '@/domain/progress';
 import { formatLong, formatShort, probationEnd, relativeLabel } from '@/domain/schedule';
 import { toAnswer } from '@/domain/requests';
-import { caseStatus, employmentLabel, isActive, seatLabel } from '@/domain/status';
+import { caseStatus, employmentLabel, isActive, seatLabel, waitingForContract } from '@/domain/status';
 import { isOverdue } from '@/domain/tasks';
 import type { OnboardingCase } from '@/domain/types';
 import { service, useCases, useCourses, usePolicies, useToday } from '@/services';
@@ -65,12 +66,13 @@ function InfoTab({ c, onEdit }: { c: OnboardingCase; onEdit: () => void }) {
 
 function DocumentsTab({ c }: { c: OnboardingCase }) {
   const policies = usePolicies();
+  const toReview = tabAlerts(c, useToday()).documents - Number(isActive(c) && waitingForContract(c));
   const signed = c.documents.find((d) => d.type === 'contract')?.status === 'approved';
   return (
     <Box sx={{ display: 'grid', gridTemplateColumns: { lg: '3fr 2fr' }, gap: 3, alignItems: 'start' }}>
-      <Section title="เอกสารจากพนักงาน" icon={FolderOutlined} count={`ผ่าน ${c.documents.filter((d) => d.status === 'approved').length}/${c.documents.length}`}>{c.documents.map((d) => <DocReview key={d.type} c={c} doc={d} />)}</Section>
+      <Section title="เอกสารจากพนักงาน" icon={FolderOutlined} urgent={toReview > 0} count={`ผ่าน ${c.documents.filter((d) => d.status === 'approved').length}/${c.documents.length}`}>{c.documents.map((d) => <DocReview key={d.type} c={c} doc={d} />)}</Section>
       <Box sx={{ display: 'grid', gap: 3 }}>
-        <Section title="สัญญาจ้างฉบับให้เซ็น" icon={DescriptionOutlined}>
+        <Section title="สัญญาจ้างฉบับให้เซ็น" icon={DescriptionOutlined} urgent={isActive(c) && waitingForContract(c)}>
           <Typography color="text.secondary" sx={{ mb: 1.5, overflowWrap: 'anywhere' }}>{c.contractFile?.name ?? 'ยังไม่แนบ พนักงานจะส่งสัญญาไม่ได้จนกว่าจะมีไฟล์นี้'}</Typography>
           <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
             {isActive(c) && !signed && <UploadFile primary={!c.contractFile} label="แนบสัญญาจ้างฉบับให้เซ็น" success="แนบสัญญาแล้ว พนักงานดาวน์โหลดได้" onFile={(f) => service.issueContract(c.id, f)}>{c.contractFile ? 'เปลี่ยนไฟล์' : 'แนบไฟล์'}</UploadFile>}
@@ -122,6 +124,8 @@ export default function PersonPage() {
   const progress = caseProgress(c);
   const tasks = taskProgress(c.tasks);
   const late = c.tasks.filter((t) => isOverdue(t, today)).length;
+  const blocked = c.tasks.filter((t) => t.status === 'blocked').length;
+  const alerts: Partial<Record<TabId, number>> = tabAlerts(c, today);
   const lessons = c.tasks.filter((t) => t.courseId && t.status !== 'cancelled');
   const passed = lessons.filter((t) => t.status === 'done').length;
   const slow = goalsWith(c, today, 'late', 'quiet', 'blocked').length;
@@ -155,12 +159,12 @@ export default function PersonPage() {
         <>
           <Stats items={[
             { label: 'ช่วงตอนนี้', value: isActive(c) ? phaseTitle(currentPhase(c, today)) : 'ปิดแล้ว', hint: employmentLabel(c), icon: TimelineOutlined },
-            { label: 'งานของทุกฝ่าย', value: `${tasks.done}/${tasks.total}`, hint: late ? `เกินกำหนด ${late} งาน` : 'ไม่มีงานเกินกำหนด', icon: ChecklistOutlined, href: tabOf('tasks'), alert: isActive(c) && late > 0 },
+            { label: 'งานของทุกฝ่าย', value: `${tasks.done}/${tasks.total}`, hint: [late && `เกินกำหนด ${late} งาน`, blocked && `ติดปัญหา ${blocked} งาน`].filter(Boolean).join(' · ') || 'ไม่มีงานที่มีปัญหา', icon: ChecklistOutlined, href: tabOf('tasks'), alert: isActive(c) && late + blocked > 0 },
             { label: 'บทเรียน', value: `${passed}/${lessons.length}`, hint: 'บทที่ผ่านแล้ว', icon: AutoStoriesOutlined, href: tabOf('training') },
             { label: 'เรื่องค้าง', value: String(matters), unit: 'เรื่อง', hint: slow ? `งานจากหัวหน้าช้าหรือติด ${slow} งาน` : 'งานจากหัวหน้าเป็นไปตามแผน', icon: ForumOutlined, href: tabOf('followups'), alert: isActive(c) && matters + slow > 0 },
           ]} />
           <Tabs value={tab} onChange={(_, v: TabId) => router.replace(`/hr/people/${c.id}?tab=${v}`, { scroll: false })} variant="scrollable" allowScrollButtonsMobile aria-label="ส่วนของข้อมูล" sx={{ mb: 3, borderBottom: 1, borderColor: 'divider', '& .MuiTab-root.Mui-selected': { color: 'text.primary' } }}>
-            {(Object.keys(TABS) as TabId[]).map((t) => <Tab key={t} value={t} label={TABS[t]} sx={{ fontSize: 15, minWidth: 72 }} />)}
+            {(Object.keys(TABS) as TabId[]).map((t) => <Tab key={t} value={t} label={<Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75 }}>{TABS[t]}<AlertCount count={alerts[t] ?? 0} /></Box>} sx={{ fontSize: 15, minWidth: 72 }} />)}
           </Tabs>
           {tab === 'info' && <InfoTab c={c} onEdit={() => setEditing(true)} />}
           {tab === 'tasks' && <TasksTab c={c} />}

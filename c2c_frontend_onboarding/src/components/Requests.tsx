@@ -4,7 +4,7 @@ import LockOutlined from '@mui/icons-material/LockOutlined';
 import { Box, Button, Card, FormControlLabel, MenuItem, Radio, RadioGroup, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
 import { RECIPIENT, REQUEST_KIND } from '@/domain/labels';
-import { waitingFor } from '@/domain/requests';
+import { toAnswer, waitingFor } from '@/domain/requests';
 import { formatShort } from '@/domain/schedule';
 import { isActive } from '@/domain/status';
 import type { OnboardingCase, Recipient, RequestKind, SupportRequest } from '@/domain/types';
@@ -31,7 +31,7 @@ export function RequestCard({ c, request: r, as }: { c: OnboardingCase; request:
     <Card component="article" sx={{ p: 2 }}>
       <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1 }}>
         <Typography variant="body2" color="text.secondary" sx={{ flex: '1 1 180px' }}>{REQUEST_KIND[r.kind]}{as === 'hire' && ` · ถึง${r.to === 'hr' ? ' ' : ''}${RECIPIENT[r.to]}`} · {formatShort(r.openedOn)}</Typography>
-        <Pill tone={state === 'closed' ? 'quiet' : mine ? 'active' : 'quiet'}>{state === 'closed' ? 'ปิดแล้ว' : mine ? (as === 'hire' ? 'มีคำตอบแล้ว' : 'รอคุณตอบ') : as === 'hire' ? 'รอคำตอบ' : 'รอพนักงาน'}</Pill>
+        <Pill tone={state === 'closed' ? 'quiet' : mine ? (as === 'hire' ? 'active' : 'bad') : 'quiet'}>{state === 'closed' ? 'ปิดแล้ว' : mine ? (as === 'hire' ? 'มีคำตอบแล้ว' : 'รอคุณตอบ') : as === 'hire' ? 'รอคำตอบ' : 'รอพนักงาน'}</Pill>
       </Box>
       <Typography sx={{ mt: 0.75, fontWeight: 500, overflowWrap: 'anywhere', whiteSpace: 'pre-line' }}>{first.text}</Typography>
       {goal && <Typography variant="body2" color="text.secondary">เกี่ยวกับงาน: {goal.title}</Typography>}
@@ -94,7 +94,7 @@ export function RequestsSection({ c, as }: { c: OnboardingCase; as: Viewer }) {
   const closed = sorted.filter((r) => r.closedOn);
   const cards = (list: SupportRequest[]) => <Box sx={{ display: 'grid', gap: 1.5, gridTemplateColumns: 'minmax(0, 1fr)' }}>{list.map((r) => <RequestCard key={r.id} c={c} request={r} as={as} />)}</Box>;
   return (
-    <Section title={as === 'hire' ? 'ขอความช่วยเหลือ' : 'เรื่องที่พนักงานขอ'} icon={ForumOutlined} count={open.length ? `ยังไม่ปิด ${open.length}` : undefined}
+    <Section title={as === 'hire' ? 'ขอความช่วยเหลือ' : 'เรื่องที่พนักงานขอ'} icon={ForumOutlined} urgent={as !== 'hire' && isActive(c) && toAnswer(c, as).length > 0} count={open.length ? `ยังไม่ปิด ${open.length}` : undefined}
       action={as === 'hire' && isActive(c) && !asking && <Button variant="outlined" onClick={() => setAsking(true)}>เขียนเรื่องใหม่</Button>}>
       {asking && <AskForm c={c} onDone={() => setAsking(false)} />}
       {as === 'hr' && Boolean(c.managerRequestsOpen) && <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>มีเรื่องที่ส่งถึงหัวหน้าและยังไม่ปิดอีก {c.managerRequestsOpen} เรื่อง HR อ่านเนื้อความไม่ได้</Typography>}

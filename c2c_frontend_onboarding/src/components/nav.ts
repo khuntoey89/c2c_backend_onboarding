@@ -1,4 +1,5 @@
 import { deptTitle } from '@/domain/labels';
+import type { Notice } from '@/domain/notifications';
 import type { Role } from '@/domain/types';
 
 export const unitHref = (orgUnit: string) => `/manager?unit=${encodeURIComponent(orgUnit)}`;
@@ -26,6 +27,9 @@ export function linksOf(role: Role | null): NavLink[] {
     default: return [];
   }
 }
+
+/** จำนวนแจ้งเตือนของเมนูนี้ ใช้รายการเดียวกับกระดิ่ง */
+export const noticesAt = (links: NavLink[], href: string, notices: Notice[]) => notices.filter((n) => activeHref(links, n.href.split('?')[0]) === href).length;
 
 /** เลือกเมนูที่ตรงที่สุด หน้าย่อยยังไฮไลต์เมนูแม่ */
 export function activeHref(links: NavLink[], path: string): string | undefined {

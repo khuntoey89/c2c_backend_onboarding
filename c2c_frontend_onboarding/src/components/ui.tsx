@@ -21,6 +21,11 @@ const TONE: Record<Tone, { bgcolor: string; color: string }> = {
 export function Pill({ tone, children }: { tone: Tone; children: ReactNode }) {
   return <Box component="span" sx={{ ...TONE[tone], display: 'inline-block', borderRadius: 4, px: 1.25, py: 0.25, fontSize: 13, whiteSpace: 'nowrap' }}>{children}</Box>;
 }
+/** จำนวนเรื่องที่ต้องจัดการ ไม่แสดงเมื่อไม่มี */
+export function AlertCount({ count, sx }: { count: number; sx?: SxProps }) {
+  if (!count) return null;
+  return <Box component="span" role="img" aria-label={`ต้องจัดการ ${count} เรื่อง`} sx={{ display: 'inline-grid', placeItems: 'center', minWidth: 20, height: 20, px: 0.75, borderRadius: 5, bgcolor: color.red, color: '#fff', fontSize: 12, fontWeight: 500, lineHeight: 1, flexShrink: 0, ...sx } as SxProps}>{count}</Box>;
+}
 export function TaskPill({ task }: { task: Task }) {
   const today = useToday();
   if (task.status === 'blocked') return <Pill tone="bad">{TASK_STATUS.blocked}</Pill>;
@@ -69,7 +74,7 @@ export function ConfirmButton({ title, detail, confirm, onConfirm, children, ...
 /** หัวกล่องแยกจากเนื้อหาด้วยเส้น urgent ใช้เฉพาะเรื่องที่ต้องรีบจัดการ */
 export function Section({ title, icon: Icon, count, urgent, action, children, sx }: { title?: string; icon?: SvgIconComponent; count?: string; urgent?: boolean; action?: ReactNode; children: ReactNode; sx?: SxProps }) {
   return (
-    <Card component="section" sx={sx}>
+    <Card component="section" sx={{ ...(urgent && { borderColor: color.red }), ...sx } as SxProps}>
       {title && (
         <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1.25, px: { xs: 2, md: 3 }, py: 1.5, minHeight: 60, borderBottom: `1px solid ${color.line}` }}>
           {Icon && <IconBox icon={Icon} urgent={urgent} />}
@@ -124,9 +129,9 @@ export function Stats({ items }: { items: Stat[] }) {
             {s.hint && <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.25 }}>{s.hint}</Typography>}
           </>
         );
-        const sx = { p: { xs: 1.75, md: 2.25 }, minWidth: 0 };
+        const sx = { p: { xs: 1.75, md: 2.25 }, minWidth: 0, borderColor: s.alert ? color.red : undefined };
         return s.href
-          ? <Card key={s.label} component={Link} href={s.href} sx={{ ...sx, color: 'inherit', textDecoration: 'none', '&:hover': { borderColor: color.gold }, '&:focus-visible': { outline: `2px solid ${color.goldDark}`, outlineOffset: 2 } }}>{body}</Card>
+          ? <Card key={s.label} component={Link} href={s.href} sx={{ ...sx, color: 'inherit', textDecoration: 'none', '&:hover': { borderColor: s.alert ? color.red : color.gold }, '&:focus-visible': { outline: `2px solid ${color.goldDark}`, outlineOffset: 2 } }}>{body}</Card>
           : <Card key={s.label} sx={sx}>{body}</Card>;
       })}
     </Box>

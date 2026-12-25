@@ -12,10 +12,12 @@ import SpaceDashboardOutlined from '@mui/icons-material/SpaceDashboardOutlined';
 import { Box, Drawer } from '@mui/material';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { useCases, useRole } from '@/services';
+import { noticesFor } from '@/domain/notifications';
+import { useCases, useRole, useToday } from '@/services';
 import { color } from '@/theme/theme';
 import { Wordmark } from './Header';
-import { activeHref, linksOf, unitHref } from './nav';
+import { activeHref, linksOf, noticesAt, unitHref } from './nav';
+import { AlertCount } from './ui';
 
 const ICONS: Record<string, typeof GroupsOutlined> = {
   ภาพรวม: SpaceDashboardOutlined, พนักงานใหม่: PeopleAltOutlined, ขั้นตอน: AccountTreeOutlined, แม่แบบงาน: ChecklistOutlined,
@@ -27,6 +29,8 @@ const WIDTH = 236;
 function Menu({ onNavigate }: { onNavigate?: () => void }) {
   const role = useRole();
   const cases = useCases();
+  const today = useToday();
+  const notices = role ? noticesFor(role, cases, today) : [];
   const path = usePathname();
   const unitParam = useSearchParams().get('unit');
   const links = linksOf(role);
@@ -35,7 +39,7 @@ function Menu({ onNavigate }: { onNavigate?: () => void }) {
   const unit = unitParam ?? cases.find((c) => path.endsWith(`/${c.id}`))?.orgUnit;
   const item = (on: boolean) => ({
     display: 'flex', alignItems: 'center', gap: 1.5, px: 2, minHeight: 44, borderRadius: 1, textDecoration: 'none', fontSize: 15,
-    color: on ? color.goldDark : 'text.primary', bgcolor: on ? '#fff' : 'transparent', fontWeight: on ? 500 : 400, '&:hover': { bgcolor: '#fff' },
+    color: 'text.primary', bgcolor: on ? color.goldActive : 'transparent', fontWeight: on ? 600 : 400, '&:hover': { bgcolor: on ? color.goldActive : '#fff' },
   });
   return (
     <Box sx={{ minHeight: '100%', bgcolor: color.header, px: 1.5, pb: 3 }}>
@@ -44,11 +48,11 @@ function Menu({ onNavigate }: { onNavigate?: () => void }) {
         {links.map((l) => {
           const Icon = ICONS[l.label] ?? ChecklistOutlined;
           const on = l.href === active && !(units.length && unit);
-          return <Box key={l.href} component={Link} href={l.href} aria-current={on ? 'page' : undefined} sx={item(on)}><Icon sx={{ fontSize: 20 }} />{l.label}</Box>;
+          return <Box key={l.href} component={Link} href={l.href} aria-current={on ? 'page' : undefined} sx={item(on)}><Icon sx={{ fontSize: 20 }} />{l.label}<AlertCount count={noticesAt(links, l.href, notices)} sx={{ ml: 'auto' }} /></Box>;
         })}
         {units.map((u) => {
           const on = u === unit;
-          return <Box key={u} component={Link} href={unitHref(u)} aria-current={on ? 'page' : undefined} sx={{ ...item(on), pl: 6, py: 1, fontSize: 14, lineHeight: 1.4 }}>{u}</Box>;
+          return <Box key={u} component={Link} href={unitHref(u)} aria-current={on ? 'page' : undefined} sx={{ ...item(on), pl: 6, py: 1, fontSize: 14, lineHeight: 1.4 }}>{u}<AlertCount count={role ? noticesFor(role, cases.filter((c) => c.orgUnit === u), today).length : 0} sx={{ ml: 'auto' }} /></Box>;
         })}
       </Box>
     </Box>
