@@ -3,11 +3,10 @@ import { Box, Button, Card, Typography } from '@mui/material';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { BuddyPicker } from '@/components/manager';
-import { CasePill, PageTitle, Pill, ProgressBar } from '@/components/ui';
-import { goalsWith } from '@/domain/goals';
+import { CasePill, PageTitle, ProgressBar } from '@/components/ui';
+import { noticesFor } from '@/domain/notifications';
 import { taskProgress } from '@/domain/progress';
 import { formatShort, probationEnd, relativeLabel } from '@/domain/schedule';
-import { toAnswer } from '@/domain/requests';
 import { canEvaluate, caseStatus, isActive, seatLabel } from '@/domain/status';
 import type { OnboardingCase } from '@/domain/types';
 import { useCases, useHeadcount, useRole, useToday } from '@/services';
@@ -17,11 +16,11 @@ function Member({ c }: { c: OnboardingCase }) {
   const today = useToday();
   const active = isActive(c);
   const due = canEvaluate(c, today);
-  const [blocked, late, waiting, asks] = [goalsWith(c, today, 'blocked').length, goalsWith(c, today, 'late', 'quiet').length, goalsWith(c, today, 'waiting').length, toAnswer(c, 'manager').length];
-  const matters = ([[`งานติดปัญหา ${blocked}`, 'bad', blocked], [`งานช้า ${late}`, 'bad', late], [`งานรอยืนยัน ${waiting}`, 'active', waiting], [`รอคุณตอบ ${asks}`, 'active', asks]] as const).filter(([, , n]) => n > 0);
+  const role = useRole();
+  const notices = role ? noticesFor(role, [c], today) : [];
   const prep = taskProgress(c.tasks.filter((t) => (c.checkedInOn ? true : t.stage === 'prep')));
   return (
-    <Box component="li" sx={{ display: 'grid', gridTemplateColumns: { sm: '1fr 1fr', lg: '1.15fr 1fr 1.15fr 190px' }, gap: { xs: 2, lg: 3 }, alignItems: 'center', p: { xs: 2, md: 3 }, borderTop: `1px solid ${color.line}` }}>
+    <Box component="li" sx={{ display: 'grid', gridTemplateColumns: { sm: '1fr 1fr', lg: '1.15fr 1fr 1.15fr 190px' }, gap: { xs: 2, lg: 3 }, alignItems: 'center', p: { xs: 2, md: 3 }, borderTop: `1px solid ${color.line}`, boxShadow: notices.length ? `inset 4px 0 ${color.red}` : undefined }}>
       <Box>
         <Typography variant="h3">{c.name}</Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{c.position}</Typography>
@@ -33,7 +32,7 @@ function Member({ c }: { c: OnboardingCase }) {
       </Box>
       <Box sx={{ display: 'grid', gap: 2.5 }}>
         {active && <ProgressBar value={prep} label={`ความพร้อมของ ${c.name}`} text={`${c.checkedInOn ? 'งานทั้งหมดเสร็จ' : 'เตรียมก่อนเริ่มงานเสร็จ'} ${prep.done} จาก ${prep.total}`} />}
-        {active && matters.length > 0 && <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75 }}>{matters.map(([text, tone]) => <Pill key={text} tone={tone}>{text}</Pill>)}</Box>}
+        {notices.length > 0 && <Box>{notices.map((n) => <Typography key={n.id} variant="body2" color="error">{n.what}</Typography>)}</Box>}
         {active && !c.checkedInOn && <BuddyPicker c={c} />}
         {c.evaluation && active && <Typography variant="body2">ส่งผลประเมินแล้ว รอ HR ยืนยัน</Typography>}
       </Box>

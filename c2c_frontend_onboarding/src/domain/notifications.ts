@@ -4,7 +4,7 @@ import { docLabel, RECIPIENT } from './labels';
 import { toAnswer, waitingFor } from './requests';
 import { addDays, diffDays, formatShort, probationEnd } from './schedule';
 import { canConfirmPass, canEvaluate, docsToSend, isActive, policiesToAccept, stageDone, waitingForContract } from './status';
-import { isOverdue } from './tasks';
+import { isOverdue, isStuck } from './tasks';
 import { viewCase } from './permissions';
 import type { OnboardingCase, Role } from './types';
 
@@ -77,6 +77,16 @@ export function noticesFor(role: Role, cases: OnboardingCase[], today: string): 
     }
   }
   return out;
+}
+
+/** จำนวนเรื่องที่ HR ต้องสนใจในแต่ละแท็บของหน้ารายคน เรื่องที่จบแล้วไม่นับ */
+export function tabAlerts(c: OnboardingCase, today: string): { tasks: number; documents: number; followups: number } {
+  if (!isActive(c)) return { tasks: 0, documents: 0, followups: 0 };
+  return {
+    tasks: c.tasks.filter((t) => isStuck(t, today)).length,
+    documents: c.documents.filter((d) => d.status === 'pending' || d.status === 'rejected').length + Number(waitingForContract(c)),
+    followups: toAnswer(c, 'hr').length + unresolvedIssues(c).length + goalsWith(c, today, 'late', 'quiet', 'blocked').length + Number(canConfirmPass(c, today)),
+  };
 }
 
 export interface EmailPreview { to: string; lines: string[] }

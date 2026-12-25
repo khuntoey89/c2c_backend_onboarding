@@ -4,7 +4,8 @@ import { DEFAULT_COURSES } from '@/data/content';
 import { ORG_UNITS } from '@/data/people';
 import { extraCases } from '@/data/testCases';
 import { DEFAULT_TEMPLATES } from '@/data/templates';
-import { noticesFor, noticeText } from './notifications';
+import { linksOf, noticesAt } from '@/components/nav';
+import { noticesFor, noticeText, tabAlerts } from './notifications';
 import { canEditTask, viewCase } from './permissions';
 import { addDays, dayNumber, evaluationOpens, probationEnd, relativeLabel } from './schedule';
 import { currentPhase, phaseDone, phaseTasks, PHASES } from './phases';
@@ -122,6 +123,17 @@ describe('status', () => {
     const texts = noticesFor(manager, mine, SEED_TODAY).map(noticeText).join('|');
     expect(texts).toContain('เจตนิพัทธ์ บุญมา: ประเมินทดลองงาน');
     expect(texts).toContain('ปาณิสรา วัฒนกิจ: ยังไม่ได้เลือก Buddy');
+  });
+  it('แจ้งเตือนทุกเรื่องของ HR ไปขึ้นที่เมนูใดเมนูหนึ่ง', () => {
+    const links = linksOf(hr);
+    const notices = noticesFor(hr, seed, SEED_TODAY);
+    expect(notices.length).toBeGreaterThan(0);
+    expect(links.reduce((n, l) => n + noticesAt(links, l.href, notices), 0)).toBe(notices.length);
+  });
+  it('แท็บนับงานที่ติดปัญหาหรือเกินกำหนดครั้งเดียว และไม่นับคนที่ยกเลิก', () => {
+    const late = { ...min, tasks: min.tasks.map((t, i) => ({ ...t, status: i === 0 ? ('blocked' as const) : ('done' as const), due: '2020-01-01' })) };
+    expect(tabAlerts(late, SEED_TODAY).tasks).toBe(1);
+    expect(tabAlerts({ ...late, cancelledOn: SEED_TODAY }, SEED_TODAY)).toEqual({ tasks: 0, documents: 0, followups: 0 });
   });
   it('รหัส Manpower ไม่ซ้ำกัน', () => {
     const all = [...seed, ...INCOMING.map((h) => createCase({ ...h, startDate: '2027-01-19' }, SEED_TODAY))];

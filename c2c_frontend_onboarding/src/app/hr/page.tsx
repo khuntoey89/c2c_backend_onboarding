@@ -23,15 +23,15 @@ import type { Department } from '@/domain/types';
 import { useCases, useToday } from '@/services';
 import { color } from '@/theme/theme';
 
-/** จัดกลุ่มตามสิ่งที่ HR ต้องทำ กลุ่มแรกกระทบวันเริ่มงานจึงเร่งด่วนกว่า */
-const GROUPS: { title: string; icon: SvgIconComponent; urgent?: boolean; match: (key: string) => boolean }[] = [
-  { title: 'งานช้าและวันเริ่มงาน', icon: EventBusyOutlined, urgent: true, match: (k) => !/-(new|docs|contract|confirm|ask|issue-\d+)$/.test(k) },
+/** จัดกลุ่มตามสิ่งที่ HR ต้องทำ กลุ่มแรกกระทบวันเริ่มงานจึงอยู่ก่อน */
+const GROUPS: { title: string; icon: SvgIconComponent; match: (key: string) => boolean }[] = [
+  { title: 'งานช้าและวันเริ่มงาน', icon: EventBusyOutlined, match: (k) => !/-(new|docs|contract|confirm|ask|issue-\d+)$/.test(k) },
   { title: 'ข้อมูลและเอกสาร', icon: FactCheckOutlined, match: (k) => /-(new|docs|contract)$/.test(k) },
   { title: 'ติดตามและประเมิน', icon: ForumOutlined, match: (k) => /-(confirm|ask|issue-\d+)$/.test(k) },
 ];
-function NoticeGroup({ title, icon, urgent, notices }: { title: string; icon: SvgIconComponent; urgent?: boolean; notices: Notice[] }) {
+function NoticeGroup({ title, icon, notices }: { title: string; icon: SvgIconComponent; notices: Notice[] }) {
   return (
-    <Section title={title} icon={icon} count={`${notices.length} เรื่อง`} urgent={urgent}>
+    <Section title={title} icon={icon} count={`${notices.length} เรื่อง`} urgent>
       <Box component="ul" sx={{ m: 0, my: -1, p: 0, listStyle: 'none' }}>
         {notices.map((n, i) => (
           <Box component="li" key={n.id} sx={{ borderTop: i ? `1px solid ${color.line}` : 0 }}>
@@ -71,13 +71,13 @@ export default function HrPage() {
       <Stats items={[
         { label: 'กำลังดูแล', value: String(cases.length), unit: 'คน', hint: `เริ่มงานแล้ว ${started} · ยังไม่เริ่ม ${cases.length - started}`, icon: PeopleAltOutlined, href: '/hr/people' },
         { label: 'งานเกินกำหนด', value: String(late), unit: 'งาน', hint: late ? 'ดูแยกตามฝ่าย' : 'ทุกฝ่ายตรงเวลา', icon: EventBusyOutlined, href: '/hr/reports', alert: late > 0 },
-        { label: 'เอกสารรอตรวจ', value: String(docs), unit: 'รายการ', hint: 'ตรวจแล้วแจ้งพนักงานทันที', icon: FactCheckOutlined, href: '/hr/documents' },
-        { label: 'รอ HR ตอบ', value: String(asks), unit: 'เรื่อง', hint: 'คำขอและปัญหาที่แจ้ง', icon: ForumOutlined, href: '/hr/evaluations' },
+        { label: 'เอกสารรอตรวจ', value: String(docs), unit: 'รายการ', hint: 'ตรวจแล้วแจ้งพนักงานทันที', icon: FactCheckOutlined, href: '/hr/documents', alert: docs > 0 },
+        { label: 'รอ HR ตอบ', value: String(asks), unit: 'เรื่อง', hint: 'คำขอและปัญหาที่แจ้ง', icon: ForumOutlined, href: '/hr/evaluations', alert: asks > 0 },
       ]} />
 
       <Typography variant="h2" sx={{ mb: 1.5 }}>ต้องจัดการ {notices.length} เรื่อง</Typography>
       {notices.length === 0 && <Typography color="text.secondary" sx={{ mb: 3 }}>ตอนนี้ไม่มีเรื่องที่รอ HR</Typography>}
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: `repeat(${groups.length || 1}, minmax(0, 1fr))` }, gap: 2, mb: 3, alignItems: 'start' }}>{groups.map((g) => <NoticeGroup key={g.title} title={g.title} icon={g.icon} urgent={g.urgent} notices={g.notices} />)}</Box>
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: `repeat(${groups.length || 1}, minmax(0, 1fr))` }, gap: 2, mb: 3, alignItems: 'start' }}>{groups.map((g) => <NoticeGroup key={g.title} title={g.title} icon={g.icon} notices={g.notices} />)}</Box>
 
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'minmax(0, 3fr) minmax(0, 2fr)' }, gap: 3, mb: 3 }}>
         <Section title="งานของแต่ละฝ่าย" icon={GroupsOutlined}>

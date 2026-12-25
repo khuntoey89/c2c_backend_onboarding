@@ -7,6 +7,7 @@ import { Section } from '@/components/ui';
 import { DEPARTMENT } from '@/domain/labels';
 import { taskProgress } from '@/domain/progress';
 import { isActive } from '@/domain/status';
+import { isStuck } from '@/domain/tasks';
 import type { Department, OnboardingCase } from '@/domain/types';
 import { service, useToday } from '@/services';
 
@@ -35,13 +36,15 @@ function AddTask({ caseId }: { caseId: string }) {
 
 export function TasksTab({ c }: { c: OnboardingCase }) {
   const active = isActive(c);
+  const today = useToday();
   return (
     <Box sx={{ display: 'grid', gap: 3 }}>
       {DEPARTMENTS.filter((d) => c.tasks.some((t) => t.department === d)).map((d) => {
         const tasks = c.tasks.filter((t) => t.department === d).sort((a, b) => a.due.localeCompare(b.due));
         const p = taskProgress(tasks);
+        const stuck = active ? tasks.filter((t) => isStuck(t, today)).length : 0;
         return (
-          <Section key={d} title={DEPARTMENT[d]} action={<Typography variant="body2" color="text.secondary">{p.total ? `เสร็จ ${p.done} จาก ${p.total}` : 'ยกเลิก'}</Typography>}>
+          <Section key={d} title={DEPARTMENT[d]} urgent={stuck > 0} count={stuck ? `มีปัญหา ${stuck} งาน` : undefined} action={<Typography variant="body2" color="text.secondary">{p.total ? `เสร็จ ${p.done} จาก ${p.total}` : 'ยกเลิก'}</Typography>}>
             {tasks.map((t) => <TaskRow key={t.id} caseId={c.id} task={t} locked={!active || d !== 'hr'} />)}
           </Section>
         );

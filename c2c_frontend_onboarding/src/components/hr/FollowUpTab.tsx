@@ -12,7 +12,7 @@ import { Disclosure, Pill, Section } from '@/components/ui';
 import { FOLLOW_UP_DAYS, followUpOf, hasProblem, latestScore, reviewScore, roundDate, type RoundState, roundState, surveyScore, unresolvedIssues } from '@/domain/followups';
 import { PROBLEM_AREA, REVIEW, SURVEY } from '@/domain/labels';
 import { evaluationOpens, formatShort, probationEnd } from '@/domain/schedule';
-import { isActive } from '@/domain/status';
+import { canConfirmPass, isActive } from '@/domain/status';
 import type { FollowUp, FollowUpDay, OnboardingCase } from '@/domain/types';
 import { service, useToday } from '@/services';
 import { color } from '@/theme/theme';
@@ -113,7 +113,7 @@ function RoundSummary({ c }: { c: OnboardingCase }) {
   const questions = SURVEY.filter((q) => !q.day || rounds.some(({ f }) => f.answers?.[q.id]));
   return (
     <>
-      <Section title="สรุปผลประเมิน" icon={InsightsOutlined}>
+      <Section title="สรุปผลประเมิน" icon={InsightsOutlined} urgent={isActive(c) && unresolvedIssues(c).length > 0}>
         <Box sx={{ display: 'grid', gridTemplateColumns: { md: 'repeat(2, minmax(0, 1fr))' }, gap: 2.5, pb: 2.5 }}>
           <Latest who="พนักงานตอบ" latest={survey} scores={SURVEY.flatMap((q) => (answers?.[q.id] ? [{ text: q.short, value: answers[q.id]! }] : []))} />
           <Latest who="หัวหน้าประเมิน" latest={review} scores={REVIEW.flatMap((r) => (scores ? [{ text: r.text, value: scores[r.id] }] : []))} />
@@ -147,7 +147,7 @@ export function FollowUpTab({ c }: { c: OnboardingCase }) {
         <Box sx={column}><GoalsSection c={c} as="hr" /></Box>
         <Box sx={column}>
           <RequestsSection c={c} as="hr" />
-          <Section title="ประเมินวันที่ 119" icon={VerifiedOutlined}>
+          <Section title="ประเมินวันที่ 119" icon={VerifiedOutlined} urgent={canConfirmPass(c, useToday())}>
             {c.evaluation ? <EvaluationResult c={c} /> : <Typography color="text.secondary">หัวหน้าประเมินได้ตั้งแต่ {formatShort(evaluationOpens(c.startDate))} ครบกำหนด {formatShort(probationEnd(c.startDate))}</Typography>}
           </Section>
         </Box>

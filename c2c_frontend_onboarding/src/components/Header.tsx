@@ -8,25 +8,25 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { roleLabel } from '@/domain/labels';
-import { noticesFor } from '@/domain/notifications';
+import { type Notice, noticesFor } from '@/domain/notifications';
 import type { Role } from '@/domain/types';
 import { auth, useCases, useRole, useToday } from '@/services';
 import { color } from '@/theme/theme';
 import { useAction } from './ActionProvider';
-import { activeHref, homeOf, linksOf, type NavLink } from './nav';
+import { activeHref, homeOf, linksOf, type NavLink, noticesAt } from './nav';
+import { AlertCount } from './ui';
 
 export const HEADER_HEIGHT = 64;
 
 export function Wordmark() {
   const role = useRole();
-  return <Box component={Link} href={role ? homeOf(role) : '/'} sx={{ fontFamily: 'var(--font-wordmark)', fontSize: 28, fontWeight: 700, color: '#A87B34', textDecoration: 'none', lineHeight: `${HEADER_HEIGHT}px` }}>Supalai</Box>;
+  return <Box component={Link} href={role ? homeOf(role) : '/'} sx={{ fontFamily: 'var(--font-wordmark)', fontSize: 40, fontWeight: 700, color: '#A87B34', textDecoration: 'none', lineHeight: `${HEADER_HEIGHT}px` }}>Supalai</Box>;
 }
 
-/** ชื่อเมนูที่อยู่ หน้าย่อยเป็นทางกลับไปเมนูนั้น */
-function Here({ links, path }: { links: NavLink[]; path: string }) {
+/** ทางกลับไปเมนูหลัก มีเฉพาะหน้าย่อย */
+function BackLink({ links, path }: { links: NavLink[]; path: string }) {
   const at = links.find((l) => l.href === activeHref(links, path));
-  if (!at) return null;
-  if (at.href === path) return <Typography sx={{ fontWeight: 500 }} noWrap>{at.label}</Typography>;
+  if (!at || at.href === path) return null;
   return (
     <Box component={Link} href={at.href} sx={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, ml: -0.75, color: color.goldDark, fontWeight: 500, textDecoration: 'none', whiteSpace: 'nowrap', '&:hover': { textDecoration: 'underline' } }}>
       <ChevronLeft sx={{ fontSize: 22 }} />{at.label}
@@ -34,7 +34,7 @@ function Here({ links, path }: { links: NavLink[]; path: string }) {
   );
 }
 
-function HireMenu({ links, path }: { links: NavLink[]; path: string }) {
+function HireMenu({ links, path, notices }: { links: NavLink[]; path: string; notices: Notice[] }) {
   const nav = useRef<HTMLElement>(null);
   // มือถือแสดงเมนูไม่ครบ เลื่อนเมนูที่เปิดอยู่มาไว้กลางแถบ
   useEffect(() => {
@@ -47,8 +47,10 @@ function HireMenu({ links, path }: { links: NavLink[]; path: string }) {
         const active = activeHref(links, path) === l.href;
         return (
           <Box key={l.href} component={Link} href={l.href} aria-current={active ? 'page' : undefined}
-            sx={{ display: 'flex', alignItems: 'center', minHeight: 44, whiteSpace: 'nowrap', textDecoration: 'none', fontSize: { xs: 14, md: 15 }, color: active ? color.goldDark : 'text.primary', fontWeight: active ? 500 : 400, borderBlock: '3px solid transparent', borderBottomColor: active ? color.gold : 'transparent', '&:hover': { color: color.goldDark } }}>
+            sx={{ display: 'flex', alignItems: 'center', minHeight: 44, whiteSpace: 'nowrap', textDecoration: 'none', fontSize: { xs: 14, md: 15 }, color: active ? color.goldDark : 'text.primary', fontWeight: active ? 600 : 400, borderBlock: '3px solid transparent', borderBottomColor: active ? color.goldDark : 'transparent', '&:hover': { color: color.goldDark } }}>
             {l.label}
+            {/* หน้าแรกมีแค่ข่าวนับถอยหลังวันเริ่มงาน ไม่ใช่เรื่องที่ต้องจัดการ */}
+            {l.href !== '/me' && <AlertCount count={noticesAt(links, l.href, notices)} sx={{ ml: 0.75 }} />}
           </Box>
         );
       })}
@@ -90,6 +92,7 @@ function Account({ role, name }: { role: Role; name: string }) {
 export function Header({ onMenu }: { onMenu?: () => void }) {
   const current = useRole();
   const cases = useCases();
+  const today = useToday();
   const path = usePathname();
   // คนที่เปิดลิงก์เชิญอาจไม่ใช่คนที่เข้าระบบค้างไว้
   const role = path.startsWith('/invite') ? null : current;
@@ -99,8 +102,8 @@ export function Header({ onMenu }: { onMenu?: () => void }) {
     <Box component="header" sx={{ position: 'sticky', top: 0, zIndex: 20, bgcolor: '#fff', borderBottom: `1px solid ${color.line}` }}>
       <Box sx={{ maxWidth: onMenu ? undefined : 1200, mx: 'auto', px: { xs: 2, md: 3 }, display: 'flex', flexWrap: { xs: onMenu ? 'nowrap' : 'wrap', md: 'nowrap' }, alignItems: 'center', columnGap: { xs: 1, md: 3 }, minHeight: HEADER_HEIGHT }}>
         {onMenu && <IconButton aria-label="เปิดเมนู" onClick={onMenu} sx={{ display: { md: 'none' }, ml: -1 }}><MenuIcon /></IconButton>}
-        {onMenu ? <Here links={links} path={path} /> : <Wordmark />}
-        {role?.kind === 'hire' && <HireMenu links={links} path={path} />}
+        {onMenu ? <BackLink links={links} path={path} /> : <Wordmark />}
+        {role?.kind === 'hire' && <HireMenu links={links} path={path} notices={noticesFor(role, cases, today)} />}
         {role && <Account role={role} name={role.kind === 'hire' ? cases[0]?.name ?? '' : roleLabel(role)} />}
       </Box>
     </Box>

@@ -2,23 +2,26 @@
 import { Box, Button, Typography } from '@mui/material';
 import { useState } from 'react';
 import { formatShort, offsetLabel } from '@/domain/schedule';
+import { isOverdue, isStuck } from '@/domain/tasks';
 import type { Task } from '@/domain/types';
-import { service } from '@/services';
+import { service, useToday } from '@/services';
+import { color } from '@/theme/theme';
 import { useAction } from './ActionProvider';
 import { ReasonDialog, Row, TaskPill } from './ui';
 
 /** locked = ดูอย่างเดียว */
 export function TaskRow({ caseId, task, locked }: { caseId: string; task: Task; locked?: boolean }) {
   const run = useAction();
+  const today = useToday();
   const [asking, setAsking] = useState(false);
   const set = (status: Task['status'], text: string, reason?: string) => run(service.updateTask(caseId, task.id, status, reason), text);
   const closed = task.status === 'done' || task.status === 'cancelled';
   const automatic = Boolean(task.courseId);
   return (
-    <Row>
+    <Row sx={isStuck(task, today) ? { mx: { xs: -2, md: -3 }, px: { xs: 2, md: 3 }, bgcolor: color.redTint, boxShadow: `inset 4px 0 ${color.red}` } : undefined}>
       <Box sx={{ flex: '1 1 240px' }}>
         <Typography>{task.title}</Typography>
-        <Typography variant="body2" color="text.secondary">กำหนด {formatShort(task.due)} ({offsetLabel(task.offset)}){automatic && !closed && ' · ปิดเองเมื่อผ่านแบบทดสอบ'}{task.handledBy && ` · รับผิดชอบโดย ${task.handledBy}`}</Typography>
+        <Typography variant="body2" color={isOverdue(task, today) ? 'error' : 'text.secondary'}>กำหนด {formatShort(task.due)} ({offsetLabel(task.offset)}){automatic && !closed && ' · ปิดเองเมื่อผ่านแบบทดสอบ'}{task.handledBy && ` · รับผิดชอบโดย ${task.handledBy}`}</Typography>
         {task.blockedReason && <Typography variant="body2" color="error">{task.blockedReason}</Typography>}
       </Box>
       <TaskPill task={task} />

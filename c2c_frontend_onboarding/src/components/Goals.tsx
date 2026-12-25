@@ -4,7 +4,7 @@ import ErrorOutline from '@mui/icons-material/ErrorOutline';
 import { Box, Button, Card, Dialog, DialogActions, DialogContent, DialogTitle, LinearProgress, Link as MuiLink, MenuItem, TextField, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
 import Link from 'next/link';
 import { type ReactNode, useState } from 'react';
-import { GOAL_DAYS, type GoalHealth, goalHealth, lastReport, MAX_GOALS, PROGRESS_STEPS } from '@/domain/goals';
+import { GOAL_DAYS, type GoalHealth, goalHealth, goalsWith, lastReport, MAX_GOALS, PROGRESS_STEPS } from '@/domain/goals';
 import { addDays, formatShort, probationEnd } from '@/domain/schedule';
 import { isActive } from '@/domain/status';
 import type { Goal, GoalDay, OnboardingCase } from '@/domain/types';
@@ -164,7 +164,7 @@ export function GoalsSection({ c, as }: { c: OnboardingCase; as: Viewer }) {
   const free = GOAL_DAYS.filter((day) => c.goals.filter((g) => g.day === day).length < MAX_GOALS);
   const cards = (list: Goal[]) => <Box sx={{ display: 'grid', gap: 1.5, gridTemplateColumns: 'minmax(0, 1fr)' }}>{list.map((g) => <GoalCard key={g.id} c={c} goal={g} as={as} />)}</Box>;
   return (
-    <Section title={as === 'hire' ? 'งานที่ต้องส่ง' : 'งานที่มอบให้'} icon={AssignmentOutlined} count={c.goals.length ? `สำเร็จ ${done.length}/${c.goals.length}` : undefined}
+    <Section title={as === 'hire' ? 'งานที่ต้องส่ง' : 'งานที่มอบให้'} icon={AssignmentOutlined} urgent={isActive(c) && goalsWith(c, today, 'blocked', 'late', 'quiet').length > 0} count={c.goals.length ? `สำเร็จ ${done.length}/${c.goals.length}` : undefined}
       action={as === 'manager' && isActive(c) && free.length > 0 && <Button variant="outlined" onClick={() => setAdding(true)}>มอบงาน</Button>}>
       {c.goals.length === 0 && <Typography color="text.secondary">{as === 'manager' ? `มอบงานได้ช่วงละไม่เกิน ${MAX_GOALS} งาน พนักงานจะรายงานความคืบหน้าให้คุณที่นี่` : 'หัวหน้ายังไม่ได้มอบงาน'}</Typography>}
       {cards(live)}
