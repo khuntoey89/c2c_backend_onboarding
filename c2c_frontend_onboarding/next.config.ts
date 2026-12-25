@@ -1,27 +1,11 @@
-import type { NextConfig } from "next";
+import type { NextConfig } from 'next';
 
-// The browser only ever talks to this origin; /api is proxied to the .NET API so the
-// httpOnly session cookie stays first-party (no CORS, no token in JavaScript).
-const api = process.env.API_INTERNAL_URL ?? "http://localhost:8080";
+const API = process.env.API_URL ?? 'http://127.0.0.1:5080';
 
-const nextConfig: NextConfig = {
-  output: "standalone",
-  poweredByHeader: false,
-  async rewrites() {
-    return [{ source: "/api/:path*", destination: `${api}/api/:path*` }];
-  },
-  async headers() {
-    return [
-      {
-        source: "/:path*",
-        headers: [
-          { key: "X-Content-Type-Options", value: "nosniff" },
-          { key: "Referrer-Policy", value: "no-referrer" },
-          { key: "X-Frame-Options", value: "DENY" },
-        ],
-      },
-    ];
-  },
+/** เบราว์เซอร์คุยกับที่อยู่เดียว cookie จึงเป็นของเว็บนี้และไม่ต้องเปิด CORS */
+const config: NextConfig = {
+  reactStrictMode: true,
+  turbopack: { root: __dirname },
+  rewrites: async () => [{ source: '/api/:path*', destination: `${API}/api/:path*` }],
 };
-
-export default nextConfig;
+export default config;

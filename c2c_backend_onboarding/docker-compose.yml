@@ -1,0 +1,53 @@
+name: supalai-hacka2
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: onboarding
+      POSTGRES_USER: onboarding
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?สร้าง .env ก่อนด้วยคำสั่ง node scripts/setup-env.mjs}
+    ports: ["127.0.0.1:5434:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U onboarding"], interval: 2s, retries: 30 }
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports: ["127.0.0.1:8026:8025"]
+
+  api:
+    build: { context: ., target: runtime }
+    environment: &api
+      ASPNETCORE_ENVIRONMENT: Demo
+      # ปิด JIT เพราะ PostgreSQL ใช้เวลาเตรียมคำสั่งนานกว่าตัวคำสั่งหลายร้อยเท่า
+      ConnectionStrings__Default: Host=db;Database=onboarding;Username=onboarding;Password=${DB_PASSWORD};Options=-c jit=off
+      App__EncryptionKey: ${ENCRYPTION_KEY}
+      App__WebUrl: ${WEB_URL:-http://localhost:3001}
+      App__ManpowerApiKey: ${MANPOWER_API_KEY}
+      Demo__Enabled: "true"
+      Demo__Password: ${DEMO_PASSWORD}
+      Demo__MailUrl: http://localhost:8026
+      Smtp__Host: mailpit
+      Smtp__Port: 1025
+      Smtp__From: onboarding@example.com
+    ports: ["127.0.0.1:5080:8080"]
+    volumes: [files:/data/files]
+    depends_on: { db: { condition: service_healthy } }
+    healthcheck: { test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080 && printf \"GET /api/health HTTP/1.0\\r\\n\\r\\n\" >&3 && grep -q ok <&3'"], interval: 3s, retries: 30 }
+
+  # docker compose --profile test run --rm --build api-test
+  test-db:
+    profiles: [test]
+    image: postgres:17-alpine
+    environment: { POSTGRES_USER: test, POSTGRES_PASSWORD: test }
+    tmpfs: [/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U test"], interval: 1s, retries: 30 }
+  api-test:
+    profiles: [test]
+    build: { context: ., target: test }
+    environment: { TEST_DB: "Host=test-db;Username=test;Password=test" }
+    depends_on: { test-db: { condition: service_healthy } }
+
+volumes:
+  pgdata:
+  files:

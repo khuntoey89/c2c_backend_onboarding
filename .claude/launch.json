@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "onboarding", "runtimeExecutable": "npm", "runtimeArgs": ["--prefix", "c2c_frontend_onboarding", "run", "dev"], "port": 3001 }
+  ]
+}
