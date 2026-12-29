@@ -44,7 +44,7 @@ function Lessons({ c, phase }: { c: OnboardingCase; phase: Phase }) {
   const topics = phaseTasks(c, phase.id).filter((t) => t.training);
   if (!topics.length) return null;
   return (
-    <Part title="บทเรียน">
+    <Part title="ข้อมูลที่ควรทราบ ***">
       {topics.map((t) => {
         const quiz = c.quizzes.find((q) => q.courseId === t.courseId);
         const title = courses.find((x) => x.id === t.courseId)?.title ?? t.title;

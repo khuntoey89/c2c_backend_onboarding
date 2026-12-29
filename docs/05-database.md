@@ -102,6 +102,7 @@ erDiagram
     character varying category
     text_array org_units
     text video_url "ว่างได้"
+    date archived_on "ว่างได้"
   }
   checklist_items {
     text template_id PK, FK

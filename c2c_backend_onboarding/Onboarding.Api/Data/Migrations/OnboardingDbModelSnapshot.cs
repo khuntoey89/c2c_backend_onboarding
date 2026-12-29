@@ -213,6 +213,10 @@ namespace Onboarding.Api.Data.Migrations
                         .HasColumnType("text")
                         .HasColumnName("id");
 
+                    b.Property<DateOnly?>("ArchivedOn")
+                        .HasColumnType("date")
+                        .HasColumnName("archived_on");
+
                     b.Property<string>("Category")
                         .IsRequired()
                         .HasMaxLength(20)

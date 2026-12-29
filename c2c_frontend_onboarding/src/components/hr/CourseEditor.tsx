@@ -9,6 +9,7 @@ import type { Course, CourseCategory, QuizQuestion } from '@/domain/types';
 import { service, useOrgUnits } from '@/services';
 
 const BLANK: QuizQuestion = { text: '', choices: ['', '', ''], answer: 0 };
+export const newCourse = (): Course => ({ id: `course-${crypto.randomUUID()}`, title: '', category: 'company', minutes: 5, orgUnits: [], content: [], quiz: [{ ...BLANK }] });
 
 export function CourseEditor({ course, onClose }: { course: Course; onClose: () => void }) {
   const run = useAction();
@@ -19,7 +20,7 @@ export function CourseEditor({ course, onClose }: { course: Course; onClose: () 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     const clean = { ...d, videoUrl: d.videoUrl?.trim() || undefined, content: d.content.map((p) => p.trim()).filter(Boolean) };
-    if (await run(service.saveCourse(clean), 'บันทึกหลักสูตรแล้ว')) onClose();
+    if (await run(service.saveCourse(clean), course.revision ? 'บันทึกหลักสูตรแล้ว' : 'เพิ่มหลักสูตรแล้ว')) onClose();
   };
   return (
     <Box component="form" onSubmit={save} sx={{ display: 'grid', gap: 3, maxWidth: 820 }}>
@@ -55,7 +56,7 @@ export function CourseEditor({ course, onClose }: { course: Course; onClose: () 
         ))}
         <Button variant="outlined" onClick={() => setD({ ...d, quiz: [...d.quiz, { ...BLANK }] })}>เพิ่มคำถาม</Button>
       </Section>
-      <Box sx={{ display: 'flex', gap: 1, justifyContent: 'flex-end' }}><Button onClick={onClose}>กลับ</Button><Button type="submit" variant="contained" disabled={badVideo}>บันทึกหลักสูตร</Button></Box>
+      <Box sx={{ display: 'flex', gap: 1, justifyContent: 'flex-end' }}><Button onClick={onClose}>กลับ</Button><Button type="submit" variant="contained" disabled={badVideo}>{course.revision ? 'บันทึกหลักสูตร' : 'เพิ่มหลักสูตร'}</Button></Box>
     </Box>
   );
 }

@@ -446,7 +446,7 @@ public class CaseCommands(OnboardingDb db, Actor me, Clock clock, Cipher cipher,
         });
     }
 
-    /// <summary>งานที่พนักงานแจ้งว่าครบ 100% หัวหน้ายืนยัน หรือให้ทำต่อพร้อมบอกเหตุผล</summary>
+    /// <summary>งานที่พนักงานแจ้งว่าครบ 100% หัวหน้ายืนยัน หรือให้ทำต่อพร้อมบอกเหตุผล งานที่ยังไม่ครบหัวหน้าปิดเองได้เมื่อเขียนข้อความถึงพนักงาน</summary>
     public Task DecideGoal(string id, Guid goal, bool accept, string? text)
     {
         me.Require(RoleKind.Manager);
@@ -454,10 +454,15 @@ public class CaseCommands(OnboardingDb db, Actor me, Clock clock, Cipher cipher,
         return Change(id, (c, today) =>
         {
             var row = FindGoal(c, goal);
-            if (row.Status != GoalState.Done) throw new RuleException("รอพนักงานแจ้งว่าทำเสร็จก่อน");
+            if (row.Status == GoalState.Confirmed) throw new RuleException("หัวหน้ายืนยันงานนี้แล้ว");
+            var early = row.Status != GoalState.Done;
+            if (early && !accept) throw new RuleException("รอพนักงานแจ้งว่าทำเสร็จก่อน");
+            if (early && c.CheckedInOn is null) throw new RuleException("ต้องเช็กอินวันแรกก่อน");
+            if (early && why is null) throw new RuleException("พนักงานยังไม่แจ้งว่าเสร็จ กรุณาเขียนข้อความก่อนปิดงาน");
+            var reached = row.Progress;
             (row.Status, row.ConfirmedOn, row.Progress) = accept ? (GoalState.Confirmed, today, 100) : (GoalState.Doing, (DateOnly?)null, 75);
             if (why is not null) row.Updates.Add(new GoalUpdate { GoalId = row.Id, By = me.Role, On = today, At = DateTime.UtcNow, Progress = row.Progress, Text = why });
-            return $"งาน \"{row.Title}\": {(accept ? "หัวหน้ายืนยันแล้ว" : "ให้ทำต่อ")}";
+            return $"งาน \"{row.Title}\": {(!accept ? "ให้ทำต่อ" : early ? $"หัวหน้าปิดงานตอนทำได้ {reached}%" : "หัวหน้ายืนยันแล้ว")}";
         });
     }
     static Goal FindGoal(OnboardingCase c, Guid id) => c.Goals.FirstOrDefault(g => g.Id == id) ?? throw new RuleException("ไม่พบงานนี้", 404);

@@ -93,7 +93,8 @@ public class ApiTests(ApiFixture api) : IClassFixture<ApiFixture>, IAsyncLifetim
         await Finish(Stage.Month);
 
         var goal = (await hire.Case(id)).Goals.Single();
-        await manager.Fails(Post, $"{On(id)}/goals/{goal.Id}/decision", new { accept = true }, 400, "รอพนักงาน");
+        await manager.Fails(Post, $"{On(id)}/goals/{goal.Id}/decision", new { accept = true }, 400, "เขียนข้อความก่อนปิดงาน");
+        await manager.Fails(Post, $"{On(id)}/goals/{goal.Id}/decision", new { accept = false, text = "x" }, 400, "รอพนักงาน");
         await hire.Post($"{On(id)}/goals/{goal.Id}/updates", new { progress = 100, text = "เสร็จแล้ว" });
         await hire.Fails(Post, $"{On(id)}/goals/{goal.Id}/decision", new { accept = true }, 403);
         await manager.Post($"{On(id)}/goals/{goal.Id}/decision", new { accept = true });
@@ -482,6 +483,66 @@ public class ApiTests(ApiFixture api) : IClassFixture<ApiFixture>, IAsyncLifetim
         await (await api.As($"hire:{Fon}")).Fails(Post, $"{On(Fon)}/courses/job-it/attempts", new { answers = new[] { 1, 2, 0 } }, 404);
         Assert.Empty((await (await api.As("manager")).Case(Jay)).Quizzes.SelectMany(q => q.History));
         Assert.Equal(2, (await hr.Case(Jay)).Quizzes.Single(q => q.CourseId == "rules").History.Count);
+    }
+
+    [Fact]
+    public async Task หัวหน้าตอบกลับแล้วปิดงานได้()
+    {
+        var (manager, fon) = (await api.As("manager"), await api.As($"hire:{Fon}"));
+        var goal = (await fon.Case(Fon)).Goals.First(g => g.Status != GoalState.Confirmed).Id;
+        var path = $"{On(Fon)}/goals/{goal}";
+        await fon.Post($"{path}/updates", new { progress = 75, text = "เกือบเสร็จ", blocked = "เข้าเครื่องไม่ได้" });
+        await manager.Post($"{path}/updates", new { text = "รับทราบ" });
+        Assert.Equal(GoalState.Doing, (await fon.Case(Fon)).Goals.Single(g => g.Id == goal).Status); // ตอบอย่างเดียวไม่ปิด
+        await fon.Fails(Post, $"{path}/decision", new { accept = true, text = "ปิดเอง" }, 403);
+        await manager.Post($"{path}/decision", new { accept = true, text = "ใช้เท่านี้ได้" });
+        var closed = (await fon.Case(Fon)).Goals.Single(g => g.Id == goal);
+        Assert.Equal((GoalState.Confirmed, 100, "ใช้เท่านี้ได้"), (closed.Status, closed.Progress, closed.Updates[^1].Text));
+        await manager.Fails(Post, $"{path}/decision", new { accept = true, text = "ซ้ำ" }, 400, "ยืนยันงานนี้แล้ว");
+        await manager.Post($"{On(Palm)}/goals", new { day = 30, title = "งานก่อนเริ่ม", due = "2027-02-10" });
+        var early = (await manager.Case(Palm)).Goals[0].Id;
+        await manager.Fails(Post, $"{On(Palm)}/goals/{early}/decision", new { accept = true, text = "x" }, 400, "เช็กอิน");
+    }
+
+    [Fact]
+    public async Task เพิ่มและลบหลักสูตร()
+    {
+        var hr = await api.As("hr");
+        var quiz = new[] { new { text = "ถาม", choices = new[] { "ก", "ข" }, answer = 1 } };
+        object New(string id, string[] units, string title = "ความรู้ใหม่") => new { id, title, category = "tools", minutes = 5, orgUnits = units, content = new[] { "เนื้อหา" }, quiz };
+        await (await api.As("manager")).Fails(Put, "/api/courses/course-new", New("course-new", []), 403);
+        await hr.Fails(Put, "/api/courses/course-new", New("course-new", [], " "), 400, "ตั้งชื่อ");
+        await hr.Fails(Put, "/api/courses/course-new", New("course-new", ["ไม่มีจริง"]), 400, "หน่วยงาน");
+        await hr.Put("/api/courses/course-new", New("course-new", []));
+        await hr.Fails(Put, "/api/courses/course-new", New("course-new", []), 409);
+        await hr.Put("/api/courses/course-sales", New("course-sales", ["ฝ่ายขาย"]));
+        Assert.All((await hr.Workspace())["templates"]!.AsArray(), t => Assert.Contains(t!["items"]!.AsArray(), i => (string?)i!["courseId"] == "course-new"));
+
+        await hr.Post("/api/demo/manpower");
+        await hr.Post($"{On("mp-1013")}/confirm", new { templateId = "tech" });
+        var tasks = (await hr.Case("mp-1013")).Tasks;
+        Assert.Contains(tasks, t => t.CourseId == "course-new");
+        Assert.DoesNotContain(tasks, t => t.CourseId == "course-sales");
+        Assert.DoesNotContain((await hr.Case(Jay)).Tasks, t => t.CourseId == "course-new");
+
+        var stale = (await hr.Workspace())["templates"]![0]!;
+        await (await api.As("manager")).Fails(HttpMethod.Delete, "/api/courses/course-new", null, 403);
+        await hr.Delete("/api/courses/course-new");
+        await hr.Fails(HttpMethod.Delete, "/api/courses/course-new", null, 404);
+        await hr.Fails(Put, "/api/courses/course-new", New("course-new", []), 404);
+        await hr.Fails(Put, $"/api/checklist-templates/{stale["id"]}", stale, 400, "ไม่พบบทเรียน");
+        Assert.DoesNotContain((await hr.Case("mp-1013")).Tasks, t => t.CourseId == "course-new");
+
+        // คนที่ผ่านแล้วไม่เสียผลสอบ
+        var before = await hr.Case(Jay);
+        Assert.Equal(TaskState.Done, before.Tasks.Single(t => t.CourseId == "rules").Status);
+        await hr.Delete("/api/courses/rules");
+        var after = await hr.Case(Jay);
+        Assert.Equal(TaskState.Done, after.Tasks.Single(t => t.CourseId == "rules").Status);
+        Assert.Equal(before.Quizzes.Single(q => q.CourseId == "rules").History.Count, after.Quizzes.Single(q => q.CourseId == "rules").History.Count);
+        var w = await hr.Workspace();
+        Assert.True((bool)w["courses"]!.AsArray().Single(c => (string)c!["id"]! == "rules")!["archived"]!);
+        Assert.DoesNotContain(w["templates"]!.AsArray().SelectMany(t => t!["items"]!.AsArray()), i => (string?)i!["courseId"] == "rules");
     }
 
     [Fact]
