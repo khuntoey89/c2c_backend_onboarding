@@ -34,7 +34,7 @@ public class ContentService(OnboardingDb db, Actor me, Clock clock)
         return new Workspace(await clock.Today(), new RoleView(me.Role, me.Name, me.CaseId, me.Department, me.Role == RoleKind.Manager ? me.OrgUnits : null), cases,
             templates.Select(TemplateDto.From).ToList(),
             // เฉลยส่งให้เฉพาะ HR ซึ่งเป็นคนแก้แบบทดสอบ
-            courses.Select(c => new CourseDto(c.Id, c.Title, c.Category, c.Minutes, c.OrgUnits, c.Content, me.Role == RoleKind.Hr ? c.Quiz : c.Quiz.Select(q => q with { Answer = null }).ToList(), c.VideoUrl, c.Revision)).ToList(),
+            courses.Select(c => new CourseDto(c.Id, c.Title, c.Category, c.Minutes, c.OrgUnits, c.Content, me.Role == RoleKind.Hr ? c.Quiz : c.Quiz.Select(q => q with { Answer = null }).ToList(), c.VideoUrl, c.Revision, c.ArchivedOn is not null)).ToList(),
             (await db.LatestPolicies()).Select(p => new PolicyDto(p.Id, p.Title, p.Body, p.Version, p.PublishedOn)).ToList(),
             await db.Setting<SettingsDto>("contact"),
             // อัตรากำลังและรายชื่อ Buddy ใช้เฉพาะ HR กับหัวหน้า
@@ -56,7 +56,7 @@ public class ContentService(OnboardingDb db, Actor me, Clock clock)
         if (string.IsNullOrWhiteSpace(d.Name)) throw new RuleException("กรุณาตั้งชื่อแม่แบบ");
         if (d.Items.Any(i => string.IsNullOrWhiteSpace(i.Title))) throw new RuleException("กรุณาตั้งชื่องานให้ครบ");
         if (d.Items.Count > 200 || d.Items.DistinctBy(i => i.Id).Count() != d.Items.Count) throw new RuleException("รายการงานซ้ำกันหรือมากเกินไป");
-        var known = await db.Courses.Select(c => c.Id).ToListAsync();
+        var known = await db.Courses.Where(c => c.ArchivedOn == null).Select(c => c.Id).ToListAsync();
         if (d.Items.Any(i => i.CourseId is not null && !known.Contains(i.CourseId))) throw new RuleException("ไม่พบบทเรียนที่เลือก");
         var row = await db.Templates.Include(t => t.Items).FirstOrDefaultAsync(t => t.Id == id);
         if (row is null) db.Templates.Add(CaseFactory.From(d));
@@ -87,11 +87,60 @@ public class ContentService(OnboardingDb db, Actor me, Clock clock)
         if (Rules.CourseProblem(d.Title, d.Content, d.Quiz, d.VideoUrl?.Trim()) is { } problem) throw new RuleException(problem);
         var directory = await db.Setting<Data.Directory>(Data.Directory.Key);
         if (d.OrgUnits.Any(u => directory.Unit(u) is null)) throw new RuleException("ไม่พบหน่วยงานนี้");
-        var row = await db.Courses.FirstOrDefaultAsync(c => c.Id == id) ?? throw new RuleException("ไม่พบหลักสูตรนี้", 404);
+        var row = await db.Courses.FirstOrDefaultAsync(c => c.Id == id);
+        if (row is null && d.Revision is null) { await AddCourse(id, d); return; }
+        if (row is null || row.ArchivedOn is not null) throw new RuleException("ไม่พบหลักสูตรนี้", 404);
         if (d.Revision != row.Revision) throw Stale();
         (row.Title, row.Minutes, row.Content, row.Quiz, row.Revision) = (d.Title.Trim(), Math.Clamp(d.Minutes, 1, 600), d.Content, d.Quiz, row.Revision + 1);
         (row.Category, row.VideoUrl, row.OrgUnits) = (d.Category, string.IsNullOrWhiteSpace(d.VideoUrl) ? null : d.VideoUrl.Trim(), d.OrgUnits.Distinct().ToList());
         await Save($"แก้หลักสูตร \"{row.Title}\"");
+    }
+
+    /// <summary>งานอบรมสร้างจากแม่แบบเท่านั้น จึงใส่หลักสูตรใหม่ในทุกแม่แบบ หน่วยงานที่ไม่ต้องเรียนถูกข้ามตอนสร้างงาน</summary>
+    async Task AddCourse(string id, CourseDto d)
+    {
+        if (id != d.Id || !System.Text.RegularExpressions.Regex.IsMatch(id, @"^[a-z0-9-]{1,60}\z")) throw new RuleException("รหัสหลักสูตรไม่ถูกต้อง");
+        var title = d.Title.Trim();
+        db.Courses.Add(new Course
+        {
+            Id = id, Title = title, Category = d.Category, Minutes = Math.Clamp(d.Minutes, 1, 600), Content = d.Content, Quiz = d.Quiz,
+            VideoUrl = string.IsNullOrWhiteSpace(d.VideoUrl) ? null : d.VideoUrl.Trim(), OrgUnits = d.OrgUnits.Distinct().ToList(),
+            Revision = 2, // 1 หมายถึงเนื้อหาตัวอย่างที่มากับระบบ
+            Position = (await db.Courses.MaxAsync(c => (int?)c.Position) ?? -1) + 1,
+        });
+        foreach (var t in await db.Templates.Include(t => t.Items).ToListAsync())
+        {
+            t.Items.Add(new ChecklistItem
+            {
+                TemplateId = t.Id, Key = $"tr-{id}", Position = t.Items.Select(i => i.Position).DefaultIfEmpty(-1).Max() + 1, Department = Department.Training,
+                Title = title, Offset = 7, Stage = Stage.Month, Training = true, CourseId = id, Active = true,
+            });
+            t.Revision++;
+        }
+        await Save($"เพิ่มหลักสูตร \"{title}\"");
+    }
+
+    /// <summary>คนที่ผ่านแล้วยังมีผลสอบและเปิดอ่านได้ คนที่ยังไม่ผ่านไม่ต้องเรียนบทนี้อีก</summary>
+    public async Task DeleteCourse(string id)
+    {
+        me.Require(RoleKind.Hr);
+        var today = await clock.Today();
+        await using var tx = await db.Database.BeginTransactionAsync();
+        // ล็อกแถวของคนที่มีบทนี้ก่อน คนที่กำลังส่งแบบทดสอบจึงทำเสร็จก่อนหรือหลังการลบเสมอ
+        await db.Database.ExecuteSqlAsync($"select 1 from onboarding_records where id in (select case_id from onboarding_tasks where course_id = {id}) order by id for update");
+        var row = await db.Courses.FirstOrDefaultAsync(c => c.Id == id && c.ArchivedOn == null) ?? throw new RuleException("ไม่พบหลักสูตรนี้", 404);
+        (row.ArchivedOn, row.Revision) = (today, row.Revision + 1);
+        foreach (var t in await db.Templates.Include(t => t.Items).Where(t => t.Items.Any(i => i.CourseId == id)).ToListAsync())
+        {
+            t.Items.RemoveAll(i => i.CourseId == id);
+            t.Revision++;
+        }
+        var active = db.Cases.Where(c => c.CancelledOn == null && c.Result == null).Select(c => c.Id);
+        var open = await db.Set<TaskItem>().Where(t => t.CourseId == id && t.Status != TaskState.Done && t.Status != TaskState.Cancelled && active.Contains(t.CaseId)).ToListAsync();
+        db.RemoveRange(open);
+        db.Logs.AddRange(open.Select(t => new AuditLog { CaseId = t.CaseId, On = today, At = DateTime.UtcNow, UserId = me.UserId, By = me.Label, Text = $"ไม่ต้องเรียน \"{row.Title}\" แล้ว เพราะ HR ลบหลักสูตร" }));
+        await Save($"ลบหลักสูตร \"{row.Title}\"");
+        await tx.CommitAsync();
     }
 
     /// <summary>คนที่ยังดูแลอยู่ต้องยอมรับเวอร์ชันใหม่ ประวัติการยอมรับเวอร์ชันเดิมยังอยู่</summary>

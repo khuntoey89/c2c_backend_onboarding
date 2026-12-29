@@ -69,6 +69,7 @@ export const service = {
   saveTemplate: (t: ChecklistTemplate) => command('PUT', `/checklist-templates/${t.id}`, t),
   deleteTemplate: (id: string) => command('DELETE', `/checklist-templates/${id}`),
   saveCourse: (c: Course) => command('PUT', `/courses/${c.id}`, c),
+  deleteCourse: (id: string) => command('DELETE', `/courses/${id}`),
   publishPolicy: (id: string, body: string[]) => command('POST', `/policies/${id}/versions`, { body }),
   saveSettings: (s: Settings) => command('PUT', '/settings', s),
 };

@@ -20,7 +20,8 @@ export default function EvaluatePage() {
   const [recommend, setRecommend] = useState<boolean | null>(null);
   const [comment, setComment] = useState('');
   if (!c) return <PageTitle sub="คนนี้อาจอยู่หน่วยงานอื่น">ไม่พบพนักงานในทีมของคุณ</PageTitle>;
-  if (!canEvaluate(c, today)) return <PageTitle sub={c.evaluation ? 'ส่งผลประเมินไปแล้ว' : `ประเมินได้ตั้งแต่ ${formatLong(evaluationOpens(c.startDate))}`}>ยังไม่มีแบบประเมินของ {c.name}</PageTitle>;
+  if (c.evaluation) return <PageTitle sub={`ส่งให้ HR เมื่อ ${formatLong(c.evaluation.submittedOn)}${c.result ? '' : ' รอ HR ยืนยันผล'}`}>ส่งผลประเมินของ {c.name} แล้ว</PageTitle>;
+  if (!canEvaluate(c, today)) return <PageTitle sub={`ประเมินได้ตั้งแต่ ${formatLong(evaluationOpens(c.startDate))}`}>ยังไม่ถึงเวลาประเมิน {c.name}</PageTitle>;
 
   const complete = CRITERIA.every((k) => scores[k.id] !== undefined) && recommend !== null && (recommend || comment.trim());
   const submit = async (e: React.FormEvent) => {

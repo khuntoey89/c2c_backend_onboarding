@@ -107,6 +107,8 @@ export interface Course {
   quiz: QuizQuestion[];
   /** 1 = เนื้อหาตัวอย่างที่ HR ยังไม่ได้แก้ */
   revision?: number;
+  /** HR ลบแล้ว เหลือไว้ให้คนที่ผ่านแล้วเปิดอ่านและดูผลสอบ */
+  archived?: boolean;
 }
 export interface QuizAttempt { score: number; total: number; passed: boolean; on: string }
 /** history ส่งให้เฉพาะคนที่เห็นคะแนนได้ เรียงจากครั้งแรก */
