@@ -1,7 +1,7 @@
 'use client';
 import AssignmentOutlined from '@mui/icons-material/AssignmentOutlined';
 import ErrorOutline from '@mui/icons-material/ErrorOutline';
-import { Box, Button, Card, Dialog, DialogActions, DialogContent, DialogTitle, LinearProgress, Link as MuiLink, MenuItem, TextField, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
+import { Box, Button, Card, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, LinearProgress, Link as MuiLink, MenuItem, TextField, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
 import Link from 'next/link';
 import { type ReactNode, useState } from 'react';
 import { GOAL_DAYS, type GoalHealth, goalHealth, lastReport, MAX_GOALS, PROGRESS_STEPS } from '@/domain/goals';
@@ -63,14 +63,23 @@ function ReportDialog({ c, goal: g, onClose }: { c: OnboardingCase; goal: Goal; 
   );
 }
 
-/** หัวหน้าตอบกลับ หรือให้ทำต่อพร้อมเหตุผล */
+/** หัวหน้าตอบกลับ (ปิดงานพร้อมกันได้) หรือให้ทำต่อพร้อมเหตุผล */
 function ReplyDialog({ c, goal: g, back, onClose }: { c: OnboardingCase; goal: Goal; back: boolean; onClose: () => void }) {
   const run = useAction();
   const [text, setText] = useState('');
+  const [finish, setFinish] = useState(false);
+  const send = () => back ? run(service.decideGoal(c.id, g.id, false, text), 'แจ้งให้ทำต่อแล้ว')
+    : finish ? run(service.decideGoal(c.id, g.id, true, text), 'ตอบกลับและปิดงานแล้ว') : run(service.replyGoal(c.id, g.id, text), 'ตอบกลับแล้ว');
   return (
-    <FormDialog title={back ? 'ให้ทำต่อ' : 'ตอบกลับ'} detail={g.title} confirm={back ? 'ส่งกลับให้ทำต่อ' : 'ส่งข้อความ'} valid={Boolean(text.trim())} onClose={onClose}
-      onSubmit={() => run(back ? service.decideGoal(c.id, g.id, false, text) : service.replyGoal(c.id, g.id, text), back ? 'แจ้งให้ทำต่อแล้ว' : 'ตอบกลับแล้ว')}>
+    <FormDialog title={back ? 'ให้ทำต่อ' : 'ตอบกลับ'} detail={g.title} confirm={back ? 'ส่งกลับให้ทำต่อ' : finish ? 'ส่งและปิดงาน' : 'ส่งข้อความ'} valid={Boolean(text.trim())} onClose={onClose}
+      onSubmit={send}>
       <TextField autoFocus required multiline minRows={3} label={back ? 'ต้องทำอะไรเพิ่ม' : 'ข้อความถึงพนักงาน'} value={text} onChange={(e) => setText(e.target.value)} slotProps={{ htmlInput: { maxLength: 1000 } }} />
+      {!back && (
+        <Box>
+          <FormControlLabel control={<Checkbox checked={finish} onChange={(e) => setFinish(e.target.checked)} />} label="ปิดงานนี้เลย ถือว่าสำเร็จ" />
+          <Typography variant="body2" color="text.secondary">{finish ? 'ปิดแล้วเปิดใหม่ไม่ได้ พนักงานอัปเดตงานนี้ต่อไม่ได้' : 'ถ้าไม่เลือก จะส่งแค่ข้อความ งานยังเปิดอยู่'}</Typography>
+        </Box>
+      )}
     </FormDialog>
   );
 }

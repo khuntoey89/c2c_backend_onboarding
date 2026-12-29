@@ -87,6 +87,7 @@ public static class ApiEndpoints
         api.MapPut("/checklist-templates/{id}", (string id, TemplateDto d, ContentService s) => s.SaveTemplate(id, d));
         api.MapDelete("/checklist-templates/{id}", (string id, ContentService s) => s.DeleteTemplate(id));
         api.MapPut("/courses/{id}", (string id, CourseDto d, ContentService s) => s.SaveCourse(id, d));
+        api.MapDelete("/courses/{id}", (string id, ContentService s) => s.DeleteCourse(id));
         api.MapPost("/policies/{id}/versions", (string id, PolicyBody d, ContentService s) => s.PublishPolicy(id, d.Body));
         api.MapPut("/settings", (SettingsDto d, ContentService s) => s.SaveSettings(d));
     }

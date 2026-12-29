@@ -67,7 +67,7 @@ Path ที่ขึ้นต้นด้วย `…` ต่อจาก `/api/o
 | POST | `…/goals` | หัวหน้ามอบงาน |
 | PUT, DELETE | `…/goals/{goal}` | หัวหน้า |
 | POST | `…/goals/{goal}/updates` | พนักงานใหม่รายงาน (0, 25, 50, 75, 100) หัวหน้าตอบกลับ |
-| POST | `…/goals/{goal}/decision` | หัวหน้ายืนยัน หรือให้ทำต่อพร้อมเหตุผล |
+| POST | `…/goals/{goal}/decision` | หัวหน้ายืนยัน หรือให้ทำต่อพร้อมเหตุผล ปิดก่อนครบ 100% ได้เมื่อเขียนข้อความ |
 | POST | `…/requests` | พนักงานใหม่ เลือกผู้รับ `manager` หรือ `hr` |
 | POST | `…/requests/{request}/messages`, `…/close` | พนักงานใหม่และผู้รับ |
 | PUT | `…/follow-ups/{day}/answers` | พนักงานใหม่ |
@@ -82,7 +82,8 @@ Path ที่ขึ้นต้นด้วย `…` ต่อจาก `/api/o
 | POST | `…/policies/{policy}/accept` | พนักงานใหม่ |
 | POST | `…/courses/{course}/attempts` | พนักงานใหม่ |
 | PUT, DELETE | `/api/checklist-templates/{id}` | HR |
-| PUT | `/api/courses/{id}`, `/api/settings` | HR |
+| PUT, DELETE | `/api/courses/{id}` | HR เพิ่ม แก้ และลบ |
+| PUT | `/api/settings` | HR |
 | POST | `/api/policies/{id}/versions` | HR |
 
 ไม่มีคำสั่งแก้สถานะตรง ๆ เพราะจะข้ามขั้นได้ สถานะคำนวณจากเหตุการณ์

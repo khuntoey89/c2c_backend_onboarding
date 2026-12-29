@@ -159,6 +159,8 @@ public class Course
     public List<QuizQuestion> Quiz { get; set; } = [];
     public int Revision { get; set; } = 1;
     public int Position { get; set; }
+    /// <summary>วันที่ HR ลบ เก็บแถวไว้เพราะผลสอบของคนที่ผ่านแล้วอ้างถึง</summary>
+    public DateOnly? ArchivedOn { get; set; }
 }
 
 /// <summary>หนึ่งแถวต่อหนึ่งครั้งที่ทำแบบทดสอบ</summary>

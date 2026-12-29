@@ -78,7 +78,7 @@ public record TemplateDto(string Id, string Name, string OrgUnit, string Positio
     public static TemplateDto From(ChecklistTemplate t) => new(t.Id, t.Name, t.OrgUnit, t.Position,
         t.Items.OrderBy(i => i.Position).Select(i => new TemplateItemDto(i.Key, i.Department, i.Title, i.Offset, i.Stage, i.SiteOnly, i.Training, i.Active, i.CourseId)).ToList(), t.Revision);
 }
-public record CourseDto(string Id, string Title, CourseCategory Category, int Minutes, List<string> OrgUnits, List<string> Content, List<QuizQuestion> Quiz, string? VideoUrl = null, int? Revision = null);
+public record CourseDto(string Id, string Title, CourseCategory Category, int Minutes, List<string> OrgUnits, List<string> Content, List<QuizQuestion> Quiz, string? VideoUrl = null, int? Revision = null, bool Archived = false);
 public record PolicyDto(string Id, string Title, List<string> Body, int Version, DateOnly PublishedOn);
 public record HrContact(string Name, string Phone, string Email, string Hours);
 public record SettingsDto(HrContact HrContact);
